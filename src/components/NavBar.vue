@@ -1,0 +1,42 @@
+<template>
+  <nav
+    class="flex justify-around items-center py-2 border-t border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 sticky bottom-0 z-50"
+  >
+    <RouterLink
+      v-for="item in tabs"
+      :key="item.path"
+      :to="item.path"
+      @click="handleTabClick(item.viewMode)"
+      class="flex flex-col items-center text-xs transition"
+      :class="{
+        'text-black dark:text-white font-semibold': route.path.startsWith(item.path),
+        'text-gray-400 dark:text-gray-400': !route.path.startsWith(item.path)
+      }"
+    >
+      <component :is="item.icon" :size="20" class="mb-1" />
+
+      {{ item.label }}
+    </RouterLink>
+  </nav>
+</template>
+
+<script setup lang="ts">
+import { useRoute } from 'vue-router'
+import { Calendar, CalendarDays, CalendarRange, Sun } from 'lucide-vue-next'
+import { useCalendarEventsStore } from '@/stores/calendarStore'
+import type { CalendarViewMode } from '@/models/view'
+
+const route = useRoute()
+const calendarStore = useCalendarEventsStore()
+
+const tabs = [
+  { label: '年', path: '/year', icon: Calendar, viewMode: 'year' as CalendarViewMode },
+  { label: '月', path: '/month', icon: CalendarDays, viewMode: 'month' as CalendarViewMode },
+  { label: '周', path: '/week', icon: CalendarRange, viewMode: 'week' as CalendarViewMode },
+  { label: '日', path: '/day', icon: Sun, viewMode: 'day' as CalendarViewMode },
+]
+
+function handleTabClick(viewMode: CalendarViewMode) {
+  calendarStore.setViewState(viewMode)
+}
+</script>
