@@ -3,7 +3,7 @@
   <div>
     <div class="p-4 border-b border-gray-200">
       <h3 class="text-lg font-semibold">{{ item.title }}</h3>
-      <p class="text-sm text-gray-500">{{ item.start.getHours() }}:{{ item.start.getMinutes() }} - {{ item.end.getHours() }}:{{ item.end.getMinutes() }}</p>
+      <p class="text-sm text-gray-500">{{ dayjs(item.start).format('HH:mm') }} - {{ dayjs(item.end).format('HH:mm') }}</p>
       <p class="mt-2 text-gray-700">{{ item.description }}</p>
     </div>
   </div>
@@ -11,6 +11,7 @@
 
 <script setup lang="ts">
 import type { CalendarEvent } from '@/models';
+import dayjs from 'dayjs';
 
 defineProps<{
   item: CalendarEvent;

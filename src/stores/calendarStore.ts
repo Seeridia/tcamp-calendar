@@ -1,4 +1,5 @@
 import type { CalendarEvent, CalendarViewState} from "@/models";
+import dayjs from 'dayjs'
 import { defineStore } from "pinia";
 import { computed, ref } from "vue";
 
@@ -8,6 +9,14 @@ const mockEvents: CalendarEvent[] = [
     title: '团队会议',
     start: new Date('2025-10-18T10:00:00'),
     end: new Date('2025-10-18T11:00:00'),
+    description: '每周团队同步会议，讨论项目进展和任务分配。',
+    color: '#FF5733',
+  },
+  {
+    id: '5',
+    title: '团队会议',
+    start: new Date('2025-10-18T09:00:00'),
+    end: new Date('2025-10-18T10:00:00'),
     description: '每周团队同步会议，讨论项目进展和任务分配。',
     color: '#FF5733',
   },
@@ -30,45 +39,38 @@ const mockEvents: CalendarEvent[] = [
 ]
 
 export const useCalendarEventsStore = defineStore('calendar', () => {
+  /** @type {import('vue').Ref<CalendarEvent[]>} 事件列表 */
   const events = ref<CalendarEvent[]>(mockEvents)
+  /** @type {import('vue').Ref<CalendarViewState>} 视图状态 */
   const view = ref<CalendarViewState>({
     currentDate: new Date(),
     viewMode: 'month',
   })
 
-  // 计算当前日期的事件
+  /** 计算当前日期的事件 */
   const eventsForToday = computed(() => {
-    const refDate = view.value.currentDate ?? new Date()
-    const startOfDay = new Date(
-      refDate.getFullYear(),
-      refDate.getMonth(),
-      refDate.getDate(),
-      0,
-      0,
-      0,
-      0,
-    )
-    const endOfDay = new Date(
-      refDate.getFullYear(),
-      refDate.getMonth(),
-      refDate.getDate(),
-      23,
-      59,
-      59,
-      999,
-    )
+    const refDate = view.value.currentDate ?? dayjs()
+    const startOfDay = dayjs(refDate).startOf('day').toDate()
+    const endOfDay = dayjs(refDate).endOf('day').toDate()
 
     return events.value.filter((event) => {
       return event.start <= endOfDay && event.end >= startOfDay
     })
   })
 
-  // 添加事件
+  /**
+   * 添加事件
+   * @param {CalendarEvent} newEvent - 新事件
+   */
   function addEvent(newEvent: CalendarEvent) {
     events.value.push(newEvent)
   }
 
-  // 更新时间
+  /**
+   * 更新事件
+   * @param {string} id - 事件ID
+   * @param {Partial<CalendarEvent>} updated - 更新的字段
+   */
   function updateEvent(id: string, updated: Partial<CalendarEvent>) {
     const idx = events.value.findIndex((e) => e.id === id)
     if (idx !== -1) {
@@ -76,27 +78,45 @@ export const useCalendarEventsStore = defineStore('calendar', () => {
     }
   }
 
-  // 删除事件
+  /**
+   * 删除事件
+   * @param {string} id - 事件ID
+   */
   function deleteEvent(id: string) {
     events.value = events.value.filter((e) => e.id !== id)
   }
 
-  // 根据日期获取事件
+  /**
+   * 根据日期获取事件
+   * @param {Date} date - 日期
+   * @returns {CalendarEvent[]} 事件列表
+   */
   function getEventsFromDate(date: Date): CalendarEvent[] {
     return events.value.filter((event) => event.start <= date && event.end >= date)
   }
 
-  // 设置视图状态
+  /**
+   * 设置视图状态
+   * @param {CalendarViewState['viewMode']} mode - 视图模式
+   */
   function setViewState(mode: CalendarViewState['viewMode']) {
     view.value.viewMode = mode
   }
 
-  // 设置当前日期
+  /**
+   * 设置当前日期
+   * @param {Date} date - 日期
+   */
   function setCurrentDate(date: Date) {
     view.value.currentDate = date
   }
 
-  // 设置当前视图下的日期
+  /**
+   * 设置当前视图下的日期
+   * @param {Date} date - 日期
+   * @param {CalendarViewState['viewMode']} mode - 视图模式
+   * @returns {string} 显示的日期字符串
+   */
   function setShowDate(date: Date, mode: CalendarViewState['viewMode']): string {
     view.value.viewMode = mode
 
