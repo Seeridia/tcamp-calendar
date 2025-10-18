@@ -6,12 +6,12 @@
       v-for="item in tabs"
       :key="item.path"
       :to="item.path"
-      @click="handleTabClick(item.viewMode)"
       class="flex flex-col items-center text-xs transition"
       :class="{
         'text-black dark:text-white font-semibold': route.path.startsWith(item.path),
         'text-gray-400 dark:text-gray-400': !route.path.startsWith(item.path),
       }"
+      @click="handleTabClick(item.viewMode)"
     >
       <component :is="item.icon" :size="20" class="mb-1" />
 

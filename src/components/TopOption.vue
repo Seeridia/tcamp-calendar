@@ -9,16 +9,16 @@
     <div>
       <!-- 汉堡菜单 -->
       <button
-        @click="toggleMenu"
         class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-neutral-800 transition"
+        @click="toggleMenu"
       >
         <Menu :size="20" />
       </button>
 
       <!-- 添加按钮 -->
       <button
-        @click="openAddModal"
         class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-neutral-800 transition"
+        @click="openAddModal"
       >
         <Plus :size="20" />
       </button>

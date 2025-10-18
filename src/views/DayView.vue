@@ -45,7 +45,9 @@
     </div>
 
     <!-- 底部日程列表 -->
-    <div class="relative z-20 bg-white dark:bg-black mt-4 rounded-2xl max-h-[40vh] overflow-hidden flex flex-col">
+    <div
+      class="relative z-20 bg-white dark:bg-black mt-4 rounded-2xl max-h-[40vh] overflow-hidden flex flex-col"
+    >
       <!-- 日程列表 -->
       <div class="flex-1 overflow-y-auto px-4 py-2">
         <div v-if="eventTodayList.length > 0" class="space-y-2">
@@ -99,7 +101,9 @@ const weekDay = computed(() => {
 
 // 农历信息（使用lunar-javascript库）
 const lunar = computed(() => Lunar.fromDate(now.toDate()))
-const lunarYear = computed(() => lunar.value.getMonthInGanZhi() + '月 ' + lunar.value.getDayInGanZhi() + '日')
+const lunarYear = computed(
+  () => lunar.value.getMonthInGanZhi() + '月 ' + lunar.value.getDayInGanZhi() + '日',
+)
 const lunarMonth = computed(() => lunar.value.getMonthInChinese() + lunar.value.getDayInChinese())
 const lunarDay = computed(() => '')
 

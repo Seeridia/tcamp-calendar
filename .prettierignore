@@ -1,6 +1,26 @@
+# 依赖
 node_modules
+
+# 构建产物
 dist
 dist-ssr
 coverage
-public
-/*.local
+*.local
+
+# 静态资源（可选，如果你想格式化可以删除这行）
+# public
+
+# 日志
+*.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# 系统文件
+.DS_Store
+
+# 锁文件
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+bun.lockb
+
