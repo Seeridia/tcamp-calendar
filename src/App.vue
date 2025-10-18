@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import '@/assets/style/index.css'
-import MainLayout from './layout/MainLayout.vue'
+import { RouterView } from 'vue-router'
 </script>
 
 <template>
-  <MainLayout />
+  <RouterView />
 </template>

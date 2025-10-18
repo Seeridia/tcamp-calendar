@@ -7,14 +7,6 @@
       {{ currentTitle }}
     </h1>
     <div>
-      <!-- 汉堡菜单 -->
-      <button
-        class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-neutral-800 transition"
-        @click="toggleMenu"
-      >
-        <Menu :size="20" />
-      </button>
-
       <!-- 添加按钮 -->
       <button
         class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-neutral-800 transition"
@@ -22,24 +14,34 @@
       >
         <Plus :size="20" />
       </button>
+
+      <!-- 汉堡菜单 -->
+      <button
+        class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-neutral-800 transition"
+        @click="toggleMenu"
+      >
+        <Menu :size="20" />
+      </button>
     </div>
 
-    <!-- 抽屉菜单 -->
-    <Transition name="fade">
+    <!-- 菜单弹窗 -->
+    <Transition name="slide">
       <div
         v-if="menuVisible"
-        class="fixed inset-0 bg-black/40 flex justify-end z-40"
-        @click.self="menuVisible = false"
+        class="absolute top-14 right-5 bg-white dark:bg-neutral-800 rounded-xl shadow-lg border border-gray-200 dark:border-neutral-700 overflow-hidden min-w-[160px]"
       >
-        <div
-          class="w-64 h-full bg-white/90 dark:bg-neutral-900/90 backdrop-blur-md border-l border-gray-200 dark:border-neutral-800 p-4"
+        <button
+          class="w-full px-4 py-3 text-left hover:bg-gray-100 dark:hover:bg-neutral-700 transition flex items-center gap-2 text-gray-800 dark:text-gray-100"
+          @click="goToSearch"
         >
-          <h2 class="text-base font-semibold mb-4">菜单</h2>
-          <nav class="flex flex-col gap-3">
-            <RouterLink to="/search" class="hover:text-blue-500">🔍 搜索日程</RouterLink>
-            <RouterLink to="/settings" class="hover:text-blue-500">⚙️ 设置</RouterLink>
-          </nav>
-        </div>
+          <span>搜索日程</span>
+        </button>
+        <button
+          class="w-full px-4 py-3 text-left hover:bg-gray-100 dark:hover:bg-neutral-700 transition flex items-center gap-2 text-gray-800 dark:text-gray-100"
+          @click="goToSettings"
+        >
+          <span>设置</span>
+        </button>
       </div>
     </Transition>
   </header>
@@ -47,10 +49,12 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue'
+import { useRouter } from 'vue-router'
 import { useCalendarEventsStore } from '@/stores/calendarStore'
 import { Menu, Plus } from 'lucide-vue-next'
 
 const store = useCalendarEventsStore()
+const router = useRouter()
 const menuVisible = ref(false)
 
 const toggleMenu = () => (menuVisible.value = !menuVisible.value)
@@ -59,5 +63,28 @@ const openAddModal = () => {
   console.log('打开添加日程窗口')
 }
 
+const goToSearch = () => {
+  menuVisible.value = false
+  router.push('/search')
+}
+
+const goToSettings = () => {
+  menuVisible.value = false
+  router.push('/settings')
+}
+
 const currentTitle = computed(() => store.setShowDate(new Date(), store.view.viewMode))
 </script>
+
+<style scoped>
+.slide-enter-active,
+.slide-leave-active {
+  transition: all 0.2s ease;
+}
+
+.slide-enter-from,
+.slide-leave-to {
+  opacity: 0;
+  transform: translateY(-10px);
+}
+</style>

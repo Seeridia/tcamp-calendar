@@ -19,7 +19,7 @@
       <div class="absolute inset-0 flex flex-col justify-between">
         <!-- 日期信息叠加层 -->
         <div class="flex justify-between items-end z-10 p-6 text-white">
-          <div>
+          <div class="flex flex-col items-center">
             <!-- 年月 -->
             <div class="text-2xl font-light mb-2">{{ currentYear }} / {{ currentMonth }}</div>
 

@@ -4,24 +4,44 @@ const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     {
-      path: '/year',
-      component: () => import('@/views/YearView.vue'),
-    },
-    {
-      path: '/month',
-      component: () => import('@/views/MonthView.vue'),
-    },
-    {
-      path: '/week',
-      component: () => import('@/views/WeekView.vue'),
-    },
-    {
-      path: '/day',
-      component: () => import('@/views/DayView.vue'),
+      path: '/',
+      component: () => import('@/layout/MainLayout.vue'),
+      children: [
+        {
+          path: 'year',
+          component: () => import('@/views/YearView.vue'),
+        },
+        {
+          path: 'month',
+          component: () => import('@/views/MonthView.vue'),
+        },
+        {
+          path: 'week',
+          component: () => import('@/views/WeekView.vue'),
+        },
+        {
+          path: 'day',
+          component: () => import('@/views/DayView.vue'),
+        },
+        {
+          path: '',
+          redirect: '/week',
+        },
+      ],
     },
     {
       path: '/',
-      redirect: '/week',
+      component: () => import('@/layout/SimpleLayout.vue'),
+      children: [
+        {
+          path: 'search',
+          component: () => import('@/views/SearchView.vue'),
+        },
+        {
+          path: 'settings',
+          component: () => import('@/views/SettingsView.vue'),
+        },
+      ],
     },
   ],
 })
