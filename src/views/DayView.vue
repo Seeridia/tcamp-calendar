@@ -66,6 +66,7 @@ import dayjs from 'dayjs'
 import 'dayjs/locale/zh-cn'
 import { useCalendarEventsStore } from '@/stores/calendarStore'
 import EventCard from '@/components/EventCard.vue'
+import { Lunar } from 'lunar-javascript'
 
 dayjs.locale('zh-cn')
 
@@ -96,10 +97,11 @@ const weekDay = computed(() => {
   return days[now.day()]
 })
 
-// 农历信息（简化版，实际应该使用农历库）
-const lunarYear = computed(() => '丙戌月 庚申日') // 示例数据
-const lunarMonth = computed(() => '八月廿七') // 示例数据
-const lunarDay = computed(() => '') // 已包含在 lunarMonth 中
+// 农历信息（使用lunar-javascript库）
+const lunar = computed(() => Lunar.fromDate(now.toDate()))
+const lunarYear = computed(() => lunar.value.getMonthInGanZhi() + '月 ' + lunar.value.getDayInGanZhi() + '日')
+const lunarMonth = computed(() => lunar.value.getMonthInChinese() + lunar.value.getDayInChinese())
+const lunarDay = computed(() => '')
 
 async function fetchImageUrl() {
   try {

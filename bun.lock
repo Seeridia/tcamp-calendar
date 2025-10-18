@@ -9,6 +9,7 @@
         "dayjs": "^1.11.18",
         "ical.js": "^2.2.1",
         "lucide-vue-next": "^0.546.0",
+        "lunar-javascript": "^1.7.5",
         "pinia": "^3.0.3",
         "pinia-plugin-persistedstate": "^4.5.0",
         "tailwindcss": "^4.1.14",
@@ -616,6 +617,8 @@
     "lru-cache": ["lru-cache@5.1.1", "http://mirrors.cloud.tencent.com/npm/lru-cache/-/lru-cache-5.1.1.tgz", { "dependencies": { "yallist": "^3.0.2" } }, "sha512-KpNARQA3Iwv+jTA0utUVVbrh+Jlrr1Fv0e56GGzAFOXN7dk/FviaDW8LHmK52DlcH4WP2n6gI8vN1aesBFgo9w=="],
 
     "lucide-vue-next": ["lucide-vue-next@0.546.0", "http://mirrors.cloud.tencent.com/npm/lucide-vue-next/-/lucide-vue-next-0.546.0.tgz", { "peerDependencies": { "vue": ">=3.0.1" } }, "sha512-Ra4lNbm0m9uSb82ZBMCUg3c2xQ4qaU9b87fAFvFPoLC0/u7JxG5FJjhUFqfNfofk1xdZiDpF6EnCbaxTHXzLcw=="],
+
+    "lunar-javascript": ["lunar-javascript@1.7.5", "http://mirrors.cloud.tencent.com/npm/lunar-javascript/-/lunar-javascript-1.7.5.tgz", {}, "sha512-3waPBiu0Zw3Uv0qtQQA0lW/dLdzSKg/6aM5FdtNrUFGsv49WxxDllCO91iB/z6xhZCKb5F14vKGiH7xE0DJRcg=="],
 
     "magic-string": ["magic-string@0.30.19", "http://mirrors.cloud.tencent.com/npm/magic-string/-/magic-string-0.30.19.tgz", { "dependencies": { "@jridgewell/sourcemap-codec": "^1.5.5" } }, "sha512-2N21sPY9Ws53PZvsEpVtNuSW+ScYbQdp4b9qUaL+9QkHUrGFKo56Lg9Emg5s9V/qrtNBmiR01sYhUOwu3H+VOw=="],
 
