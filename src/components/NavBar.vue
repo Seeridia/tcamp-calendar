@@ -33,7 +33,7 @@ const tabs = [
   { label: '年', path: '/year', icon: Calendar, viewMode: 'year' as CalendarViewMode },
   { label: '月', path: '/month', icon: CalendarDays, viewMode: 'month' as CalendarViewMode },
   { label: '周', path: '/week', icon: CalendarRange, viewMode: 'week' as CalendarViewMode },
-  { label: '日', path: '/day', icon: Sun, viewMode: 'day' as CalendarViewMode },
+  { label: '今日', path: '/day', icon: Sun, viewMode: 'day' as CalendarViewMode },
 ]
 
 function handleTabClick(viewMode: CalendarViewMode) {

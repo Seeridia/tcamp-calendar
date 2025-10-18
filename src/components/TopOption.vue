@@ -1,6 +1,6 @@
 <template>
   <header
-    class="flex items-center justify-between px-4 py-2 dark:border-neutral-800 bg-gray-50/80 dark:bg-neutral-900/80 backdrop-blur-md sticky top-0 z-50"
+    class="flex items-center justify-between px-5 py-2 dark:border-neutral-800 bg-gray-100/50 dark:bg-neutral-900/80 backdrop-blur-md sticky top-0 z-50"
   >
     <!-- 当前视图日期 -->
     <h1 class="text-lg font-medium text-gray-800 dark:text-gray-100 select-none">

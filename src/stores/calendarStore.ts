@@ -124,7 +124,7 @@ export const useCalendarEventsStore = defineStore('calendar', () => {
 
     let showDate: string
     if (mode === 'day') {
-      showDate = `${date.getFullYear()} / ${date.getMonth() + 1} / ${date.getDate()}`
+      showDate = `今日`
     } else if (mode === 'month' || mode === 'week') {
       showDate = `${date.getFullYear()} / ${date.getMonth() + 1}`
     } else {
