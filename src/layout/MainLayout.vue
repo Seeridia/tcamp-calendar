@@ -4,7 +4,7 @@
     <TopOption />
 
     <!-- 主体内容 -->
-    <main class="flex-1 overflow-y-auto">
+    <main class="flex-1 overflow-y-auto m-4">
       <RouterView />
     </main>
 

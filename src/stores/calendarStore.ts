@@ -1,7 +1,7 @@
-import type { CalendarEvent, CalendarViewState} from "@/models";
+import type { CalendarEvent, CalendarViewState } from '@/models'
 import dayjs from 'dayjs'
-import { defineStore } from "pinia";
-import { computed, ref } from "vue";
+import { defineStore } from 'pinia'
+import { computed, ref } from 'vue'
 
 const mockEvents: CalendarEvent[] = [
   {
@@ -53,9 +53,11 @@ export const useCalendarEventsStore = defineStore('calendar', () => {
     const startOfDay = dayjs(refDate).startOf('day').toDate()
     const endOfDay = dayjs(refDate).endOf('day').toDate()
 
-    return events.value.filter((event) => {
-      return event.start <= endOfDay && event.end >= startOfDay
-    })
+    return events.value
+      .filter((event) => {
+        return event.start <= endOfDay && event.end >= startOfDay
+      }) // 过滤出今天的事件
+      .sort((a, b) => a.start.getTime() - b.start.getTime()) // 按开始时间排序
   })
 
   /**

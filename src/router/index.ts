@@ -5,24 +5,24 @@ const router = createRouter({
   routes: [
     {
       path: '/year',
-      component: () => import('@/views/YearView.vue')
+      component: () => import('@/views/YearView.vue'),
     },
     {
       path: '/month',
-      component: () => import('@/views/MonthView.vue')
+      component: () => import('@/views/MonthView.vue'),
     },
     {
       path: '/week',
-      component: () => import('@/views/WeekView.vue')
+      component: () => import('@/views/WeekView.vue'),
     },
     {
       path: '/day',
-      component: () => import('@/views/DayView.vue')
+      component: () => import('@/views/DayView.vue'),
     },
     {
       path: '/',
-      redirect: '/week'
-    }
+      redirect: '/week',
+    },
   ],
 })
 

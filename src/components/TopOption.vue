@@ -1,6 +1,6 @@
 <template>
   <header
-    class="flex items-center justify-between px-4 py-2 dark:border-neutral-800 bg-gray-50 dark:bg-neutral-900 sticky top-0 z-50"
+    class="flex items-center justify-between px-4 py-2 dark:border-neutral-800 bg-gray-50/80 dark:bg-neutral-900/80 backdrop-blur-md sticky top-0 z-50"
   >
     <!-- 当前视图日期 -->
     <h1 class="text-lg font-medium text-gray-800 dark:text-gray-100 select-none">
@@ -32,7 +32,7 @@
         @click.self="menuVisible = false"
       >
         <div
-          class="w-64 h-full bg-white dark:bg-neutral-900 border-l border-gray-200 dark:border-neutral-800 p-4"
+          class="w-64 h-full bg-white/90 dark:bg-neutral-900/90 backdrop-blur-md border-l border-gray-200 dark:border-neutral-800 p-4"
         >
           <h2 class="text-base font-semibold mb-4">菜单</h2>
           <nav class="flex flex-col gap-3">
