@@ -67,7 +67,7 @@ import axios from 'axios'
 import dayjs from 'dayjs'
 import 'dayjs/locale/zh-cn'
 import { useCalendarEventsStore } from '@/stores/calendarStore'
-import EventCard from '@/components/EventCard.vue'
+import EventCard from '@/components/ui/EventCard.vue'
 import { Lunar } from 'lunar-javascript'
 
 dayjs.locale('zh-cn')
@@ -109,10 +109,24 @@ const lunarDay = computed(() => '')
 
 async function fetchImageUrl() {
   try {
+    const cachedData = localStorage.getItem('bingImageCache')
+    const cacheTime = localStorage.getItem('bingImageCacheTime')
+    const now = Date.now()
+
+    if (cachedData && cacheTime && now - parseInt(cacheTime) < 24 * 60 * 60 * 1000) {
+      const cached = JSON.parse(cachedData)
+      imageInfo.value = cached
+      return
+    }
     const response = await axios.get(BING_IMAGE_FETCH_URL)
-    imageInfo.value.url = response.data.data.urls[0]
-    imageInfo.value.title = response.data.data.title
-    imageInfo.value.copyright = response.data.data.copyright
+    const newImageInfo = {
+      url: response.data.data.urls[0],
+      title: response.data.data.title,
+      copyright: response.data.data.copyright,
+    }
+    imageInfo.value = newImageInfo
+    localStorage.setItem('bingImageCache', JSON.stringify(newImageInfo))
+    localStorage.setItem('bingImageCacheTime', now.toString())
   } catch (error) {
     console.error('Error fetching image URL:', error)
   }

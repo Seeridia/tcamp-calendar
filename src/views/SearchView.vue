@@ -22,7 +22,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { useCalendarEventsStore } from '@/stores/calendarStore'
-import EventCard from '@/components/EventCard.vue'
+import EventCard from '@/components/ui/EventCard.vue'
 
 const store = useCalendarEventsStore()
 const searchQuery = ref('')
