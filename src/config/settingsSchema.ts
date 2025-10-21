@@ -1,29 +1,31 @@
-// src/config/settingsSchema.ts
+type BaseSettingItem = {
+  key: string
+  title: string
+}
 
 export type SettingItemType =
-  | {
-      key: string
-      title: string
+  | (BaseSettingItem & {
       type: 'selection'
-      options: string[]
-    }
-  | {
-      key: string
-      title: string
+      options: {
+        format: string | string[]
+      }
+    })
+  | (BaseSettingItem & {
       type: 'switch'
-    }
-  | {
-      key: string
-      title: string
+      options?: Record<string, never> // 空对象类型
+    })
+  | (BaseSettingItem & {
       type: 'input'
-      placeholder?: string
-    }
-  | {
-      key: string
-      title: string
+      options?: {
+        placeholder?: string
+      }
+    })
+  | (BaseSettingItem & {
       type: 'routerLink'
-      to: string
-    }
+      options: {
+        to: string
+      }
+    })
 
 export interface SettingsGroup {
   group: string
@@ -40,7 +42,9 @@ export const settingsSchema: SettingsGroup[] = [
         key: 'manageAccounts',
         title: '日程账号管理',
         type: 'routerLink',
-        to: '/settings/manageAccounts',
+        options: {
+          to: '/settings/manageAccounts',
+        },
       },
     ],
   },
@@ -52,13 +56,17 @@ export const settingsSchema: SettingsGroup[] = [
         key: 'startDayOfWeek',
         title: '一周的起始天',
         type: 'selection',
-        options: ['0', '1'],
+        options: {
+          format: ['星期日', '星期一'],
+        },
       },
       {
         key: 'timeFormatHour',
         title: '时间格式',
         type: 'selection',
-        options: ['12', '24'],
+        options: {
+          format: ['12', '24'],
+        },
       },
     ],
   },
@@ -70,14 +78,17 @@ export const settingsSchema: SettingsGroup[] = [
         key: 'theme',
         title: '主题',
         type: 'selection',
-        options: ['light', 'dark', 'system'],
+        options: {
+          format: ['light', 'dark', 'system'],
+        },
       },
       {
         key: 'language',
         title: '语言',
-
         type: 'selection',
-        options: ['zh-CN', 'en'],
+        options: {
+          format: ['zh-CN', 'en'],
+        },
       },
     ],
   },
@@ -94,23 +105,27 @@ export const settingsSchema: SettingsGroup[] = [
         key: 'minutesBefore',
         title: '默认提前提醒时间',
         type: 'selection',
-        options: [
-          '开始前',
-          '5 分钟前',
-          '10 分钟前',
-          '15 分钟前',
-          '30 分钟前',
-          '1 小时前',
-          '1 天前',
-          '2 天前',
-          '1 周前',
-        ],
+        options: {
+          format: [
+            '开始前',
+            '5 分钟前',
+            '10 分钟前',
+            '15 分钟前',
+            '30 分钟前',
+            '1 小时前',
+            '1 天前',
+            '2 天前',
+            '1 周前',
+          ],
+        },
       },
       {
         key: 'allDayEventReminderTime',
         title: '全天事件提醒时间',
         type: 'input',
-        placeholder: 'HH:MM',
+        options: {
+          placeholder: 'HH:MM',
+        },
       },
     ],
   },
@@ -122,7 +137,9 @@ export const settingsSchema: SettingsGroup[] = [
         key: 'about',
         title: '关于应用',
         type: 'routerLink',
-        to: '/about',
+        options: {
+          to: '/about',
+        },
       },
     ],
   },

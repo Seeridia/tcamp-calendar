@@ -12,6 +12,7 @@
             <component
               :is="componentMap[settingItem.type]"
               :setting-item-key="settingItem.key"
+              :setting-option="settingItem.options"
               :group-id="group.id"
             />
           </div>
