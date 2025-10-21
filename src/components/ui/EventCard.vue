@@ -1,10 +1,10 @@
 <!-- 事件卡片 -->
 <template>
   <div
-    class="flex items-start gap-3 py-3 px-2 hover:bg-gray-50 dark:hover:bg-gray-800 rounded-lg transition-colors"
+    class="flex items-start gap-3 py-3 px-2 hover:bg-neutral-50 dark:hover:bg-neutral-600 rounded-lg transition-colors"
   >
     <!-- 状态指示器 -->
-    <div class="flex-shrink-0 mt-1">
+    <div class="flex-shrink-0 mt-2">
       <div class="w-2 h-2 rounded-full" :style="{ backgroundColor: item.color }"></div>
     </div>
 

@@ -1,5 +1,5 @@
 <template>
-  <div class="w-full h-screen flex flex-col relative overflow-hidden">
+  <div class="w-full min-h-screen flex flex-col relative">
     <!-- 背景图片容器 -->
     <div class="relative h-[70vh] flex flex-col">
       <!-- 封面图片 -->
@@ -30,10 +30,10 @@
           </div>
 
           <!-- 星期和农历 -->
-          <div class="text-right text-lg space-y-1">
+          <div class="text-right space-y-1">
             <div>{{ weekDay }}</div>
-            <div class="text-base opacity-90">{{ lunarMonth }}{{ lunarDay }}</div>
-            <div class="text-sm opacity-80">{{ lunarYear }}</div>
+            <div>{{ lunarMonth }}{{ lunarDay }}</div>
+            <div>{{ lunarYear }}</div>
           </div>
         </div>
 
@@ -45,12 +45,10 @@
     </div>
 
     <!-- 底部日程列表 -->
-    <div
-      class="relative z-20 bg-white dark:bg-black mt-4 rounded-2xl max-h-[40vh] overflow-hidden flex flex-col"
-    >
+    <div class="relative z-20 bg-white dark:bg-neutral-800 mt-4 rounded-2xl flex flex-col">
       <!-- 日程列表 -->
-      <div class="flex-1 overflow-y-auto px-4 py-2">
-        <div v-if="eventTodayList.length > 0" class="space-y-2">
+      <div class="p-4">
+        <div v-if="eventTodayList.length > 0">
           <EventCard v-for="event in eventTodayList" :key="event.id" :item="event" />
         </div>
         <div v-else class="py-8 text-center text-gray-400">
@@ -104,8 +102,8 @@ const lunar = computed(() => Lunar.fromDate(now.toDate()))
 const lunarYear = computed(
   () => lunar.value.getMonthInGanZhi() + '月 ' + lunar.value.getDayInGanZhi() + '日',
 )
-const lunarMonth = computed(() => lunar.value.getMonthInChinese() + lunar.value.getDayInChinese())
-const lunarDay = computed(() => '')
+const lunarMonth = computed(() => lunar.value.getMonthInChinese() + '月')
+const lunarDay = computed(() => lunar.value.getDayInChinese())
 
 async function fetchImageUrl() {
   try {

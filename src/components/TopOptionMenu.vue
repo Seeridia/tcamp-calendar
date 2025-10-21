@@ -16,7 +16,7 @@
     <Transition name="slide">
       <div
         v-if="show"
-        class="fixed bg-white dark:bg-neutral-800 rounded-xl shadow-lg border border-gray-200 dark:border-neutral-700 overflow-hidden min-w-[160px]"
+        class="fixed bg-white dark:bg-neutral-800 rounded-xl shadow-lg overflow-hidden min-w-[160px]"
         style="z-index: 9999"
         :style="style"
       >
