@@ -21,7 +21,7 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import { useCalendarEventsStore } from '@/stores/calendarStore'
+import { useCalendarEventsStore } from '@/stores/useCalendarStore'
 import EventCard from '@/components/ui/EventCard.vue'
 
 const store = useCalendarEventsStore()

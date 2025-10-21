@@ -66,7 +66,7 @@ import { ref, computed, onMounted } from 'vue'
 import axios from 'axios'
 import dayjs from 'dayjs'
 import 'dayjs/locale/zh-cn'
-import { useCalendarEventsStore } from '@/stores/calendarStore'
+import { useCalendarEventsStore } from '@/stores/useCalendarStore'
 import EventCard from '@/components/ui/EventCard.vue'
 import { Lunar } from 'lunar-javascript'
 

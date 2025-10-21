@@ -1,31 +1,35 @@
 <template>
   <div>
     <h2 class="text-4xl mb-4 text-gray-800 dark:text-gray-100">设置</h2>
-    <div class="space-y-4">
-      <div
-        class="p-4 rounded-lg border border-gray-200 dark:border-neutral-700 bg-white dark:bg-neutral-800"
-      >
-        <h3 class="font-semibold text-gray-800 dark:text-gray-100 mb-2">主题设置</h3>
-        <p class="text-sm text-gray-600 dark:text-gray-400">主题设置功能开发中...</p>
-      </div>
 
-      <div
-        class="p-4 rounded-lg border border-gray-200 dark:border-neutral-700 bg-white dark:bg-neutral-800"
-      >
-        <h3 class="font-semibold text-gray-800 dark:text-gray-100 mb-2">默认视图</h3>
-        <p class="text-sm text-gray-600 dark:text-gray-400">默认视图设置功能开发中...</p>
-      </div>
+    <div v-for="group in settingsSchema" :key="group.id" class="font-medium">
+      <div v-if="group.group" class="pb-2 ml-3 text-gray-500 text-sm">{{ group.group }}</div>
 
-      <div
-        class="p-4 rounded-lg border border-gray-200 dark:border-neutral-700 bg-white dark:bg-neutral-800"
-      >
-        <h3 class="font-semibold text-gray-800 dark:text-gray-100 mb-2">通知设置</h3>
-        <p class="text-sm text-gray-600 dark:text-gray-400">通知设置功能开发中...</p>
+      <div class="text-gray-800 dark:text-gray-100 bg-white dark:bg-gray-700 mb-6 rounded-2xl p-2">
+        <div v-for="settingItem in group.items" :key="settingItem.key" class="px-2 py-3">
+          <div class="flex justify-between">
+            <h3>{{ settingItem.title }}</h3>
+            <component :is="componentMap[settingItem.type]" :setting-item="settingItem" />
+          </div>
+        </div>
       </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-// 设置页面逻辑待开发
+import { settingsSchema } from '@/config/settingsSchema'
+
+import SettingSelection from '@/components/setting/SettingSelection.vue'
+import SettingSwitch from '@/components/setting/SettingSwitch.vue'
+import SettingInput from '@/components/setting/SettingInput.vue'
+import SettingRouterLink from '@/components/setting/SettingRouterLink.vue'
+
+// Component 和 设置类型 的映射
+const componentMap = {
+  selection: SettingSelection,
+  switch: SettingSwitch,
+  input: SettingInput,
+  routerLink: SettingRouterLink,
+}
 </script>

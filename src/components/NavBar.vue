@@ -23,7 +23,7 @@
 <script setup lang="ts">
 import { useRoute } from 'vue-router'
 import { Calendar, CalendarDays, CalendarRange, Sun } from 'lucide-vue-next'
-import { useCalendarEventsStore } from '@/stores/calendarStore'
+import { useCalendarEventsStore } from '@/stores/useCalendarStore'
 import type { CalendarViewMode } from '@/models/view'
 
 const route = useRoute()

@@ -37,7 +37,7 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import { useCalendarEventsStore } from '@/stores/calendarStore'
+import { useCalendarEventsStore } from '@/stores/useCalendarStore'
 import { Menu, Plus } from 'lucide-vue-next'
 import router from '@/router'
 import { useRoute } from 'vue-router'
