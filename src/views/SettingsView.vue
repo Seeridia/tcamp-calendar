@@ -9,7 +9,11 @@
         <div v-for="settingItem in group.items" :key="settingItem.key" class="px-2 py-3">
           <div class="flex justify-between">
             <h3>{{ settingItem.title }}</h3>
-            <component :is="componentMap[settingItem.type]" :setting-item="settingItem" />
+            <component
+              :is="componentMap[settingItem.type]"
+              :setting-item-key="settingItem.key"
+              :group-id="group.id"
+            />
           </div>
         </div>
       </div>
