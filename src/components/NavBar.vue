@@ -1,6 +1,6 @@
 <template>
   <nav
-    class="flex justify-around items-center py-2 border-t border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 sticky bottom-0 z-50"
+    class="flex justify-around items-center py-2 border-t border-gray-200 dark:border-neutral-800 bg-white dark:bg-black sticky bottom-0 z-50"
   >
     <RouterLink
       v-for="item in tabs"

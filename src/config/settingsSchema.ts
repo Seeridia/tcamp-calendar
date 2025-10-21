@@ -12,7 +12,7 @@ export type SettingItemType =
     })
   | (BaseSettingItem & {
       type: 'switch'
-      options?: Record<string, never> // 空对象类型
+      options?: Record<string, never>
     })
   | (BaseSettingItem & {
       type: 'input'

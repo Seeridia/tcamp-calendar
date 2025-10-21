@@ -1,5 +1,5 @@
 <template>
-  <div class="flex flex-col min-h-screen bg-gray-100 dark:bg-neutral-900 transition-colors">
+  <div class="flex flex-col min-h-screen bg-gray-100 dark:bg-black transition-colors">
     <!-- 顶部导航栏 -->
     <TopOption />
 

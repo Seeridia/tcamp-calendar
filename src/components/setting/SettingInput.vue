@@ -3,8 +3,13 @@ import { useUserSettingsStore } from '@/stores/userSettingsStore'
 import type { SettingConfig } from '@/models/settingConfig'
 import { computed } from 'vue'
 
+type SettingInputOption = {
+  placeholder?: string
+}
+
 const props = defineProps<{
   settingItemKey: string
+  settingOption?: SettingInputOption
   groupId: string
 }>()
 
@@ -29,12 +34,12 @@ const inputed = computed({
 </script>
 
 <template>
-  <label class="inline-flex relative items-center cursor-pointer">
+  <label class="relative cursor-pointer">
     <input
       v-model="inputed"
       type="text"
-      placeholder=""
-      class="border border-gray-300 rounded-md p-2"
+      :placeholder="settingOption?.placeholder || ''"
+      class="border-none rounded-lg bg-gray-100 dark:bg-neutral-600 text-gray-900 dark:text-gray-100 focus:ring-0 focus:outline-none px-3 py-2 w-32"
     />
   </label>
 </template>

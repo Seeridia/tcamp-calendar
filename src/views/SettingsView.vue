@@ -5,15 +5,18 @@
     <div v-for="group in settingsSchema" :key="group.id" class="font-medium">
       <div v-if="group.group" class="pb-2 ml-3 text-gray-500 text-sm">{{ group.group }}</div>
 
-      <div class="text-gray-800 dark:text-gray-100 bg-white dark:bg-gray-700 mb-6 rounded-2xl p-2">
-        <div v-for="settingItem in group.items" :key="settingItem.key" class="px-2 py-3">
+      <div
+        class="text-gray-800 dark:text-gray-100 bg-white dark:bg-neutral-800 mb-6 rounded-2xl p-2"
+      >
+        <div v-for="settingItem in group.items" :key="settingItem.key" class="px-2">
           <div class="flex justify-between">
-            <h3>{{ settingItem.title }}</h3>
+            <h3 class="py-3">{{ settingItem.title }}</h3>
             <component
               :is="componentMap[settingItem.type]"
               :setting-item-key="settingItem.key"
               :setting-option="settingItem.options"
               :group-id="group.id"
+              class="inline-flex items-center"
             />
           </div>
         </div>

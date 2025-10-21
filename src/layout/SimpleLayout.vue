@@ -1,5 +1,5 @@
 <template>
-  <div class="flex flex-col min-h-screen bg-gray-100 dark:bg-neutral-900 transition-colors">
+  <div class="flex flex-col min-h-screen bg-gray-100 dark:bg-black transition-colors">
     <!-- 返回按钮 -->
     <div class="p-4 flex items-center h-16 mb-2">
       <button
