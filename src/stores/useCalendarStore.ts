@@ -7,40 +7,40 @@ const mockEvents: CalendarEvent[] = [
   {
     id: '1',
     title: '团队会议',
-    start: new Date('2025-10-22T10:00:00'),
-    end: new Date('2025-10-22T11:00:00'),
+    start: new Date('2025-12-15T10:00:00'),
+    end: new Date('2025-12-15T11:00:00'),
     description: '每周团队同步会议，讨论项目进展和任务分配。',
     color: '#FF5733',
   },
   {
     id: '5',
     title: '团队会议',
-    start: new Date('2025-10-22T09:00:00'),
-    end: new Date('2025-10-22T10:00:00'),
+    start: new Date('2025-12-15T09:00:00'),
+    end: new Date('2025-12-15T10:00:00'),
     description: '每周团队同步会议，讨论项目进展和任务分配。',
     color: '#FF5733',
   },
   {
     id: '2',
     title: '产品发布会',
-    start: new Date('2025-10-22T14:00:00'),
-    end: new Date('2025-10-22T16:00:00'),
+    start: new Date('2025-12-15T14:00:00'),
+    end: new Date('2025-12-15T16:00:00'),
     description: '新产品发布及演示活动，邀请客户和媒体参加。',
     color: '#33C3FF',
   },
   {
     id: '3',
     title: '年度体检',
-    start: new Date('2024-06-20T09:00:00'),
-    end: new Date('2024-06-20T12:00:00'),
+    start: new Date('2025-12-15T09:00:00'),
+    end: new Date('2025-12-15T12:00:00'),
     description: '公司组织的年度健康体检，地点在市中心医院。',
     color: '#28A745',
   },
   {
     id: '6',
     title: '年度体检',
-    start: new Date('2025-10-22T14:00:00'),
-    end: new Date('2025-10-22T16:00:00'),
+    start: new Date('2025-12-15T14:00:00'),
+    end: new Date('2025-12-15T16:00:00'),
     description: '公司组织的年度健康体检，地点在市中心医院。',
     color: '#28A745',
   },
@@ -106,6 +106,21 @@ export const useCalendarEventsStore = defineStore('calendar', () => {
   }
 
   /**
+   * 获取指定日期范围内的事件
+   * @param {Date} start - 开始日期
+   * @param {Date} end - 结束日期
+   * @returns {CalendarEvent[]} 事件列表
+   */
+  function getEventsBetween(start: Date, end: Date): CalendarEvent[] {
+    return events.value
+      .filter((event) => {
+        // 事件结束时间大于范围开始时间，且事件开始时间小于范围结束时间（即有交集）
+        return event.end >= start && event.start <= end
+      })
+      .sort((a, b) => a.start.getTime() - b.start.getTime())
+  }
+
+  /**
    * 设置视图状态
    * @param {CalendarViewState['viewMode']} mode - 视图模式
    */
@@ -150,6 +165,7 @@ export const useCalendarEventsStore = defineStore('calendar', () => {
     updateEvent,
     deleteEvent,
     getEventsFromDate,
+    getEventsBetween,
     setViewState,
     setCurrentDate,
     setShowDate,
