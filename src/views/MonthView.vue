@@ -5,7 +5,14 @@
       {{ currentMonthStr }} <span class="text-sm font-normal text-gray-500 ml-1">月</span>
     </div>
     <div class="flex gap-4 mb-1">
-      <!-- 顶部图标占位 -->
+      <!-- 回到今天按钮 -->
+      <button
+        class="w-8 h-8 flex items-center justify-center text-blue-500 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-full transition-colors text-sm font-medium"
+        title="回到今天"
+        @click="backToToday"
+      >
+        今
+      </button>
     </div>
   </div>
 
@@ -24,6 +31,9 @@
   <div
     class="grid grid-cols-7 px-4 gap-y-1 transition-all duration-300 ease-in-out"
     :class="{ 'opacity-100': true }"
+    @touchstart="handleTouchStart"
+    @touchmove="handleTouchMove"
+    @touchend="handleTouchEnd"
   >
     <div
       v-for="day in calendarDays"
@@ -79,9 +89,7 @@
   </div>
 
   <!-- 底部日程列表容器 (仿BottomSheet) - 样式与 DayView 保持一致 -->
-  <div
-    class="relative z-20 flex-1 bg-white dark:bg-neutral-800 mt-4 rounded-t-2xl flex flex-col shadow-[0_-5px_20px_-5px_rgba(0,0,0,0.1)]"
-  >
+  <div class="relative z-20 flex-1 bg-white dark:bg-neutral-800 mt-4 rounded-2xl flex flex-col">
     <!-- 装饰性把手 -->
     <div
       class="absolute top-2 left-1/2 -translate-x-1/2 w-8 h-1 bg-gray-200 dark:bg-gray-700 rounded-full"
@@ -89,7 +97,13 @@
 
     <div class="flex-1 overflow-y-auto p-4 pt-6">
       <div v-if="selectedDateEvents.length > 0">
-        <EventCard v-for="event in selectedDateEvents" :key="event.id" :item="event" />
+        <EventCard
+          v-for="event in selectedDateEvents"
+          :key="event.id"
+          :item="event"
+          class="cursor-pointer active:scale-[0.98] transition-transform"
+          @click="handleEventClick(event)"
+        />
       </div>
 
       <!-- 空状态 -->
@@ -101,8 +115,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useCalendarEventsStore } from '@/stores/useCalendarStore'
+import type { CalendarEvent } from '@/models'
 import EventCard from '@/components/ui/EventCard.vue'
 import dayjs from 'dayjs'
 import isToday from 'dayjs/plugin/isToday'
@@ -182,6 +197,63 @@ function handleDayClick(date: Date) {
   // Month View 下保持 viewMode 不变，只改变 currentDate
 }
 
+const touchStart = ref({ x: 0, y: 0 })
+const touchEnd = ref({ x: 0, y: 0 })
+const minSwipeDistance = 50 // 最小滑动距离
+
+function handleTouchStart(e: TouchEvent) {
+  if (e.changedTouches.length > 0) {
+    const touch = e.changedTouches[0]!
+    touchStart.value = {
+      x: touch.screenX,
+      y: touch.screenY,
+    }
+  }
+}
+
+function handleTouchMove(e: TouchEvent) {
+  if (e.changedTouches.length > 0) {
+    const touch = e.changedTouches[0]!
+    touchEnd.value = {
+      x: touch.screenX,
+      y: touch.screenY,
+    }
+  }
+}
+
+function handleTouchEnd() {
+  const distanceX = touchEnd.value.x - touchStart.value.x
+  const distanceY = touchEnd.value.y - touchStart.value.y
+
+  // 确保是水平滑动，且距离足够
+  if (Math.abs(distanceX) > minSwipeDistance && Math.abs(distanceY) < Math.abs(distanceX)) {
+    if (distanceX > 0) {
+      // 向右滑动 -> 上个月
+      changeMonth(-1)
+    } else {
+      // 向左滑动 -> 下个月
+      changeMonth(1)
+    }
+  }
+}
+
+function changeMonth(delta: number) {
+  const newDate = dayjs(currentDate.value).add(delta, 'month').toDate()
+  store.setCurrentDate(newDate)
+}
+
 // 确保 locale
 dayjs.locale('zh-cn')
+
+function backToToday() {
+  store.setCurrentDate(new Date())
+}
+
+// 需要导入 CalendarEvent 类型
+
+function handleEventClick(event: CalendarEvent) {
+  console.log('Event clicked:', event)
+  // 这里后续可以弹窗显示详情，或者跳转到编辑页
+  // 暂时先只打印日志
+}
 </script>
