@@ -1,5 +1,10 @@
 <template>
-  <div class="flex flex-col h-full bg-white dark:bg-neutral-900 relative">
+  <div
+    class="flex flex-col h-full relative"
+    @touchstart="handleTouchStart"
+    @touchmove="handleTouchMove"
+    @touchend="handleTouchEnd"
+  >
     <!-- Top Bar -->
     <div
       class="px-4 py-3 flex justify-between items-center border-b border-gray-100 dark:border-neutral-800"
@@ -16,9 +21,7 @@
     </div>
 
     <!-- Week Header -->
-    <div
-      class="grid grid-cols-8 border-b border-gray-100 dark:border-neutral-800 bg-white dark:bg-neutral-900 z-10"
-    >
+    <div class="grid grid-cols-8 border-b border-gray-100 dark:border-neutral-800 z-10">
       <!-- Time Column Header (Empty) -->
       <div class="col-span-1 border-r border-gray-50 dark:border-neutral-800"></div>
 
@@ -50,7 +53,7 @@
         <!-- 24 hours * 60px/hr -->
         <!-- Time Labels -->
         <div
-          class="col-span-1 border-r border-gray-100 dark:border-neutral-800 bg-white dark:bg-neutral-900 sticky left-0 z-10 text-xs text-center text-gray-400 font-medium"
+          class="col-span-1 border-r border-gray-100 dark:border-neutral-800 sticky left-0 z-10 text-xs text-center text-gray-400 font-medium"
         >
           <div v-for="hour in hours" :key="hour" class="h-[60px] -mt-2.5">{{ hour }}:00</div>
         </div>
@@ -218,4 +221,50 @@ onMounted(() => {
 onUnmounted(() => {
   clearInterval(timer)
 })
+
+// Swipe navigation
+const touchStart = ref({ x: 0, y: 0 })
+const touchEnd = ref({ x: 0, y: 0 })
+const minSwipeDistance = 50
+
+function handleTouchStart(e: TouchEvent) {
+  if (e.changedTouches.length > 0) {
+    const touch = e.changedTouches[0]!
+    touchStart.value = {
+      x: touch.screenX,
+      y: touch.screenY,
+    }
+  }
+}
+
+function handleTouchMove(e: TouchEvent) {
+  if (e.changedTouches.length > 0) {
+    const touch = e.changedTouches[0]!
+    touchEnd.value = {
+      x: touch.screenX,
+      y: touch.screenY,
+    }
+  }
+}
+
+function handleTouchEnd() {
+  const distanceX = touchEnd.value.x - touchStart.value.x
+  const distanceY = touchEnd.value.y - touchStart.value.y
+
+  // Ensure it's a horizontal swipe and long enough
+  if (Math.abs(distanceX) > minSwipeDistance && Math.abs(distanceY) < Math.abs(distanceX)) {
+    if (distanceX > 0) {
+      // Swipe Right -> Previous Week
+      changeWeek(-1)
+    } else {
+      // Swipe Left -> Next Week
+      changeWeek(1)
+    }
+  }
+}
+
+function changeWeek(delta: number) {
+  const newDate = dayjs(currentDate.value).add(delta, 'week').toDate()
+  store.setCurrentDate(newDate)
+}
 </script>
