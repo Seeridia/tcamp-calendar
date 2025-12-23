@@ -17,21 +17,26 @@
               :setting-option="settingItem.options"
               :group-id="group.id"
               class="inline-flex items-center"
+              @click="handleSettingClick"
             />
           </div>
         </div>
       </div>
     </div>
+    <!-- Hidden file input for import -->
+    <input ref="fileInput" type="file" accept=".ics" class="hidden" @change="handleFileChange" />
   </div>
 </template>
 
 <script setup lang="ts">
 import { settingsSchema } from '@/config/settingsSchema'
-
+import { useCalendarEventsStore } from '@/stores/useCalendarStore'
 import SettingSelection from '@/components/setting/SettingSelection.vue'
 import SettingSwitch from '@/components/setting/SettingSwitch.vue'
 import SettingInput from '@/components/setting/SettingInput.vue'
 import SettingRouterLink from '@/components/setting/SettingRouterLink.vue'
+import SettingButton from '@/components/setting/SettingButton.vue'
+import { ref } from 'vue'
 
 // Component 和 设置类型 的映射
 const componentMap = {
@@ -39,5 +44,43 @@ const componentMap = {
   switch: SettingSwitch,
   input: SettingInput,
   routerLink: SettingRouterLink,
+  button: SettingButton,
+}
+
+const store = useCalendarEventsStore()
+const fileInput = ref<HTMLInputElement | null>(null)
+
+function handleSettingClick(action?: string) {
+  if (action === 'export') {
+    handleExport()
+  } else if (action === 'import') {
+    fileInput.value?.click()
+  }
+}
+
+function handleExport() {
+  const icsData = store.exportEvents()
+  const blob = new Blob([icsData], { type: 'text/calendar;charset=utf-8' })
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.setAttribute('download', `calendar_export_${new Date().toISOString().slice(0, 10)}.ics`)
+  document.body.appendChild(link)
+  link.click()
+  document.body.removeChild(link)
+}
+
+async function handleFileChange(event: Event) {
+  const target = event.target as HTMLInputElement
+  if (target.files && target.files.length > 0) {
+    const file = target.files[0]
+    if (file) {
+      const text = await file.text()
+      const count = store.importEvents(text)
+      alert(`成功导入 ${count} 个事件`)
+      // Clear input
+      target.value = ''
+    }
+  }
 }
 </script>

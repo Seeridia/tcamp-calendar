@@ -55,7 +55,9 @@
         <div
           class="col-span-1 border-r border-gray-100 dark:border-neutral-800 sticky left-0 z-10 text-xs text-center text-gray-400 font-medium"
         >
-          <div v-for="hour in hours" :key="hour" class="h-[60px] -mt-2.5">{{ hour }}:00</div>
+          <div v-for="hour in hours" :key="hour" class="h-[60px] -mt-2.5">
+            {{ formatHour(hour) }}
+          </div>
         </div>
 
         <!-- Day Columns -->
@@ -107,6 +109,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useCalendarEventsStore } from '@/stores/useCalendarStore'
+import { useUserSettingsStore } from '@/stores/userSettingsStore'
 import dayjs from 'dayjs'
 import isToday from 'dayjs/plugin/isToday'
 import weekday from 'dayjs/plugin/weekday'
@@ -117,32 +120,44 @@ dayjs.extend(weekday)
 dayjs.locale('zh-cn')
 
 const store = useCalendarEventsStore()
+const settingsStore = useUserSettingsStore()
 const currentDate = computed(() => store.view.currentDate)
 
 const currentMonthStr = computed(() => dayjs(currentDate.value).format('YYYY年 M月'))
 const hours = Array.from({ length: 24 }, (_, i) => i)
 
+// Helper to format hour based on setting
+function formatHour(h: number) {
+  const mode = settingsStore.settingConfig?.display?.timeFormatHour || '24'
+  if (mode === '24') return `${h}:00`
+  const suffix = h >= 12 ? 'PM' : 'AM'
+  const hour12 = h % 12 || 12
+  return `${hour12} ${suffix}`
+}
+
 const weekDays = computed(() => {
-  // Determine start of week (Monday)
-  // Dayjs locale 'zh-cn' starts week on Sunday by default usually unless configured?
-  // Let's force alignment to Monday-Sunday visual
-  let start = dayjs(currentDate.value).startOf('week')
-  if (dayjs(currentDate.value).day() === 0) {
-    // Sunday
-    // If today is Sunday, startOf('week') is today (if starts on Sunday)
-    // If we want Monday-Sunday, last Monday was 6 days ago
-    start = dayjs(currentDate.value).subtract(6, 'day')
-  } else {
-    start = dayjs(currentDate.value).day(1)
-  }
+  const startDaySetting = Number(settingsStore.settingConfig?.display?.startDayOfWeek ?? 1) // Default Monday
+
+  // Calculate start of week based on setting
+  // dayjs().day() returns 0 (Sun) to 6 (Sat)
+  // We want to find the previous (or today) date that matches startDaySetting
+
+  const currentDay = dayjs(currentDate.value).day() // 0-6
+  let diff = currentDay - startDaySetting
+  if (diff < 0) diff += 7
+
+  const start = dayjs(currentDate.value).subtract(diff, 'day')
+
+  const dayNamesRaw = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'] // 0-6
 
   return Array.from({ length: 7 }, (_, i) => {
     const d = start.add(i, 'day')
+    const dayIndex = d.day()
     return {
       date: d.toDate(),
       dateStr: d.format('YYYY-MM-DD'),
       dayNum: d.date(),
-      dayName: ['周一', '周二', '周三', '周四', '周五', '周六', '周日'][i],
+      dayName: dayNamesRaw[dayIndex],
       isToday: d.isToday(),
       isSelected: d.isSame(currentDate.value, 'day'),
     }

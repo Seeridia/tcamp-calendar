@@ -1,5 +1,19 @@
-<template>
-  <div>Example Router Link Component</div>
-</template>
+<script setup lang="ts">
+import { ChevronRight } from 'lucide-vue-next'
+import { RouterLink } from 'vue-router'
 
-<script setup lang="ts"></script>
+defineProps<{
+  settingOption: {
+    to: string
+  }
+}>()
+</script>
+
+<template>
+  <RouterLink
+    :to="settingOption.to"
+    class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
+  >
+    <ChevronRight class="w-5 h-5" />
+  </RouterLink>
+</template>

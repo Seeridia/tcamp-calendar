@@ -5,7 +5,7 @@
       class="border-none rounded-lg bg-gray-100 dark:bg-neutral-600 text-gray-900 dark:text-gray-100 focus:ring-0 focus:outline-none px-3 py-2 w-32 cursor-pointer"
       @click="showModal = true"
     >
-      {{ selected || '请选择' }}
+      {{ selectedLabel || '请选择' }}
     </div>
     <SelectionMenu
       v-model:visible="showModal"
@@ -24,21 +24,23 @@ import type { SettingConfig } from '@/models/settingConfig'
 
 const settingsStore = useUserSettingsStore()
 
+type SettingValue = string | number | boolean
+
 const props = defineProps<{
   settingItemKey: string
   settingOption: SettingSelectionOption
   groupId: string
 }>()
 
-const selected = computed({
+const currentValue = computed({
   get() {
     const group = settingsStore.settingConfig[props.groupId as keyof SettingConfig]
     if (group) {
-      return group[props.settingItemKey as keyof typeof group] as string
+      return group[props.settingItemKey as keyof typeof group] as SettingValue | undefined
     }
-    return ''
+    return undefined
   },
-  set(value: string) {
+  set(value: SettingValue) {
     settingsStore.setSettingConfig({
       [props.groupId]: {
         [props.settingItemKey]: value,
@@ -47,11 +49,25 @@ const selected = computed({
   },
 })
 
+type SettingSelectionItem = { label: string; value: SettingValue }
+
 type SettingSelectionOption = {
-  optionList: { id: string; title: string }[]
+  items: SettingSelectionItem[]
 }
 
-const optionList = props.settingOption.optionList
+const selectedLabel = computed(() => {
+  const val = currentValue.value
+  if (val === undefined) return ''
+  const found = props.settingOption.items.find((item) => item.value === val)
+  return found ? found.label : String(val)
+})
+
+const optionList = computed(() => {
+  return props.settingOption.items.map((item) => ({
+    id: String(item.value), // SelectionMenu expects string ID
+    title: item.label,
+  }))
+})
 
 const menuButton = ref<HTMLElement>()
 
@@ -67,7 +83,12 @@ const menuPosition = computed(() => {
 const showModal = ref(false)
 
 function handleSelect(selectedId: string) {
-  selected.value = selectedId
+  // SelectionMenu emits string ID. We need to find the original value.
+  // Note: This assumes values stringify uniquely.
+  const originalItem = props.settingOption.items.find((item) => String(item.value) === selectedId)
+  if (originalItem) {
+    currentValue.value = originalItem.value
+  }
   showModal.value = false
 }
 </script>

@@ -9,13 +9,13 @@ const DEFAULT_CONFIG: SettingConfig = {
     language: 'zh-CN',
   },
   display: {
-    startDayOfWeek: '1',
+    startDayOfWeek: 1,
     timeFormatHour: '24',
     extendedMonthView: false,
   },
   reminder: {
     enabled: true,
-    minutesBefore: '15 分钟前',
+    minutesBefore: 15,
     allDayEventReminderTime: '09:00',
   },
 }

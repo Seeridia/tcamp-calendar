@@ -123,13 +123,24 @@ import dayjs from 'dayjs'
 import isToday from 'dayjs/plugin/isToday'
 import { Lunar } from 'lunar-javascript'
 
+import { useUserSettingsStore } from '@/stores/userSettingsStore'
+
 dayjs.extend(isToday)
 const store = useCalendarEventsStore()
-
-const weekDays = ['一', '二', '三', '四', '五', '六', '日']
+const settingsStore = useUserSettingsStore()
 
 // 监听 store 中的日期变化
 const currentDate = computed(() => store.view.currentDate)
+
+const weekDays = computed(() => {
+  const startDaySetting = Number(settingsStore.settingConfig?.display?.startDayOfWeek ?? 1)
+  const days = ['日', '一', '二', '三', '四', '五', '六']
+  // Rotate array based on startDaySetting
+  // If startDaySetting is 1 (Mon), we want [一, ..., 日]
+  // If 0 (Sun), [日, ..., 六]
+  if (startDaySetting === 0) return days
+  return [...days.slice(1), days[0]]
+})
 
 const currentMonthStr = computed(() => {
   return dayjs(currentDate.value).format('M')
@@ -144,15 +155,16 @@ const selectedDateEvents = computed(() => {
 // 生成日历网格数据
 const calendarDays = computed(() => {
   const current = dayjs(currentDate.value)
-  let startDate = current.startOf('month').startOf('week')
+  const startDaySetting = Number(settingsStore.settingConfig?.display?.startDayOfWeek ?? 1)
 
-  // 修正：确保从周一开始
-  if (startDate.day() === 0) {
-    // 如果是周日
-    startDate = startDate.add(1, 'day')
-  } else if (startDate.day() !== 1) {
-    // 这种情况比较少见，因为 startOf('week') 本身就是根据 locale 来的。
-  }
+  // Find the first day of the grid
+  const startOfMonth = current.startOf('month')
+  const startOfMonthDay = startOfMonth.day() // 0-6
+
+  let diff = startOfMonthDay - startDaySetting
+  if (diff < 0) diff += 7
+
+  const startDate = startOfMonth.subtract(diff, 'day')
 
   const gridDays = []
   // 6行 * 7列 = 42天

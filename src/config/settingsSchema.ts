@@ -7,7 +7,7 @@ export type SettingItemType =
   | (BaseSettingItem & {
       type: 'selection'
       options: {
-        format: string | string[]
+        items: { label: string; value: string | number | boolean }[]
       }
     })
   | (BaseSettingItem & {
@@ -24,6 +24,13 @@ export type SettingItemType =
       type: 'routerLink'
       options: {
         to: string
+      }
+    })
+  | (BaseSettingItem & {
+      type: 'button'
+      options?: {
+        label?: string
+        action?: string
       }
     })
 
@@ -57,7 +64,10 @@ export const settingsSchema: SettingsGroup[] = [
         title: '一周的起始天',
         type: 'selection',
         options: {
-          format: ['星期日', '星期一'],
+          items: [
+            { label: '星期日', value: 0 },
+            { label: '星期一', value: 1 },
+          ],
         },
       },
       {
@@ -65,7 +75,10 @@ export const settingsSchema: SettingsGroup[] = [
         title: '时间格式',
         type: 'selection',
         options: {
-          format: ['12', '24'],
+          items: [
+            { label: '12小时制', value: '12' },
+            { label: '24小时制', value: '24' },
+          ],
         },
       },
     ],
@@ -79,7 +92,11 @@ export const settingsSchema: SettingsGroup[] = [
         title: '主题',
         type: 'selection',
         options: {
-          format: ['light', 'dark', 'system'],
+          items: [
+            { label: '浅色', value: 'light' },
+            { label: '深色', value: 'dark' },
+            { label: '跟随系统', value: 'system' },
+          ],
         },
       },
       {
@@ -87,7 +104,10 @@ export const settingsSchema: SettingsGroup[] = [
         title: '语言',
         type: 'selection',
         options: {
-          format: ['zh-CN', 'en'],
+          items: [
+            { label: '简体中文', value: 'zh-CN' },
+            { label: 'English', value: 'en' },
+          ],
         },
       },
     ],
@@ -106,16 +126,15 @@ export const settingsSchema: SettingsGroup[] = [
         title: '默认提前提醒时间',
         type: 'selection',
         options: {
-          format: [
-            '开始前',
-            '5 分钟前',
-            '10 分钟前',
-            '15 分钟前',
-            '30 分钟前',
-            '1 小时前',
-            '1 天前',
-            '2 天前',
-            '1 周前',
+          items: [
+            { label: '开始时', value: 0 },
+            { label: '5 分钟前', value: 5 },
+            { label: '10 分钟前', value: 10 },
+            { label: '15 分钟前', value: 15 },
+            { label: '30 分钟前', value: 30 },
+            { label: '1 小时前', value: 60 },
+            { label: '1 天前', value: 1440 },
+            { label: '1 周前', value: 10080 },
           ],
         },
       },
