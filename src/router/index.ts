@@ -41,6 +41,10 @@ const router = createRouter({
           path: 'settings',
           component: () => import('@/views/SettingsView.vue'),
         },
+        {
+          path: 'settings/manageAccounts',
+          component: () => import('@/views/settings/ManageAccountsView.vue'),
+        },
       ],
     },
   ],

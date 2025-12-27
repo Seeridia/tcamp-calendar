@@ -21,6 +21,7 @@ export function parseICS(icalData: string): CalendarEvent[] {
 
       return {
         id: event.uid || uuidv4(),
+        calendarId: 'default', // Placeholder, should be reassigned by caller
         title: event.summary || '无标题',
         start: startDate,
         end: endDate,

@@ -3,8 +3,11 @@ import { ChevronRight } from 'lucide-vue-next'
 import { RouterLink } from 'vue-router'
 
 defineProps<{
+  settingItemKey?: string
   settingOption: {
     to: string
+    label?: string
+    icon?: string
   }
 }>()
 </script>

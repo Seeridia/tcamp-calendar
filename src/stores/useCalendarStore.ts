@@ -1,13 +1,16 @@
-import type { CalendarEvent, CalendarViewState } from '@/models'
+import type { CalendarEvent, CalendarViewState, CalendarAccount } from '@/models'
 import dayjs from 'dayjs'
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { parseICS, generateICS } from '@/utils/ical'
 import { v4 as uuidv4 } from 'uuid'
 
+const DEFAULT_CALENDAR_ID = 'default-calendar'
+
 const mockEvents: CalendarEvent[] = [
   {
     id: '1',
+    calendarId: DEFAULT_CALENDAR_ID,
     title: '团队会议',
     start: new Date('2025-12-15T10:00:00'),
     end: new Date('2025-12-15T11:00:00'),
@@ -16,6 +19,7 @@ const mockEvents: CalendarEvent[] = [
   },
   {
     id: '5',
+    calendarId: DEFAULT_CALENDAR_ID,
     title: '团队会议',
     start: new Date('2025-12-15T09:00:00'),
     end: new Date('2025-12-15T10:00:00'),
@@ -24,6 +28,7 @@ const mockEvents: CalendarEvent[] = [
   },
   {
     id: '2',
+    calendarId: DEFAULT_CALENDAR_ID,
     title: '产品发布会',
     start: new Date('2025-12-15T14:00:00'),
     end: new Date('2025-12-15T16:00:00'),
@@ -32,6 +37,7 @@ const mockEvents: CalendarEvent[] = [
   },
   {
     id: '3',
+    calendarId: DEFAULT_CALENDAR_ID,
     title: '年度体检',
     start: new Date('2025-12-15T09:00:00'),
     end: new Date('2025-12-15T12:00:00'),
@@ -40,6 +46,7 @@ const mockEvents: CalendarEvent[] = [
   },
   {
     id: '6',
+    calendarId: DEFAULT_CALENDAR_ID,
     title: '年度体检',
     start: new Date('2025-12-15T14:00:00'),
     end: new Date('2025-12-15T16:00:00'),
@@ -58,8 +65,22 @@ export const useCalendarEventsStore = defineStore(
       currentDate: new Date(),
       viewMode: 'month',
     })
+    /** @type {import('vue').Ref<CalendarAccount[]>} 日历列表 */
+    const calendars = ref<CalendarAccount[]>([
+      {
+        id: DEFAULT_CALENDAR_ID,
+        name: '我的日历',
+        color: '#3b82f6',
+        isVisible: true,
+      },
+    ])
 
-    /** 计算当前日期的事件 */
+    /** 获取可见的日历ID列表 */
+    const visibleCalendarIds = computed(() =>
+      calendars.value.filter((c) => c.isVisible).map((c) => c.id),
+    )
+
+    /** 计算当前日期的事件 (已过滤) */
     const eventsForToday = computed(() => {
       const refDate = view.value.currentDate ?? dayjs()
       const startOfDay = dayjs(refDate).startOf('day').toDate()
@@ -67,10 +88,46 @@ export const useCalendarEventsStore = defineStore(
 
       return events.value
         .filter((event) => {
+          // 过滤可见日历
+          if (event.calendarId && !visibleCalendarIds.value.includes(event.calendarId)) {
+            return false
+          }
           return event.start <= endOfDay && event.end >= startOfDay
         }) // 过滤出今天的事件
         .sort((a, b) => a.start.getTime() - b.start.getTime()) // 按开始时间排序
     })
+
+    // --- Calendar Management ---
+
+    function addCalendar(name: string, color: string) {
+      calendars.value.push({
+        id: uuidv4(),
+        name,
+        color,
+        isVisible: true,
+      })
+    }
+
+    function updateCalendar(id: string, updates: Partial<CalendarAccount>) {
+      const idx = calendars.value.findIndex((c) => c.id === id)
+      if (idx !== -1) {
+        calendars.value[idx] = { ...calendars.value[idx], ...updates } as CalendarAccount
+      }
+    }
+
+    function deleteCalendar(id: string) {
+      // Prevent deleting the last calendar or default one if we wanted to enforce strictly
+      // For now, let's just delete the calendar and its events
+      calendars.value = calendars.value.filter((c) => c.id !== id)
+      events.value = events.value.filter((e) => e.calendarId !== id)
+    }
+
+    function toggleCalendarVisibility(id: string) {
+      const cal = calendars.value.find((c) => c.id === id)
+      if (cal) {
+        cal.isVisible = !cal.isVisible
+      }
+    }
 
     /**
      * 添加事件
@@ -79,6 +136,10 @@ export const useCalendarEventsStore = defineStore(
     function addEvent(newEvent: CalendarEvent) {
       if (!newEvent.id) {
         newEvent.id = uuidv4()
+      }
+      if (!newEvent.calendarId) {
+        // Default to first available calendar if not strict
+        newEvent.calendarId = calendars.value[0]?.id || DEFAULT_CALENDAR_ID
       }
       events.value.push(newEvent)
     }
@@ -109,7 +170,10 @@ export const useCalendarEventsStore = defineStore(
      * @returns {CalendarEvent[]} 事件列表
      */
     function getEventsFromDate(date: Date): CalendarEvent[] {
-      return events.value.filter((event) => event.start <= date && event.end >= date)
+      return events.value.filter((event) => {
+        if (event.calendarId && !visibleCalendarIds.value.includes(event.calendarId)) return false
+        return event.start <= date && event.end >= date
+      })
     }
 
     /**
@@ -121,6 +185,8 @@ export const useCalendarEventsStore = defineStore(
     function getEventsBetween(start: Date, end: Date): CalendarEvent[] {
       return events.value
         .filter((event) => {
+          // 过滤可见日历
+          if (event.calendarId && !visibleCalendarIds.value.includes(event.calendarId)) return false
           // 事件结束时间大于范围开始时间，且事件开始时间小于范围结束时间（即有交集）
           return event.end >= start && event.start <= end
         })
@@ -166,12 +232,14 @@ export const useCalendarEventsStore = defineStore(
 
     // --- iCal Support ---
 
-    function importEvents(icalData: string) {
+    function importEvents(icalData: string, targetCalendarId?: string) {
       const newEvents = parseICS(icalData)
+      const calId = targetCalendarId || calendars.value[0]?.id || DEFAULT_CALENDAR_ID
+
       if (newEvents.length > 0) {
-        // Merge or Append? For now append.
-        // Could check for duplicates by ID
         newEvents.forEach((e) => {
+          // Assign target calendar
+          e.calendarId = calId
           if (!events.value.some((existing) => existing.id === e.id)) {
             events.value.push(e)
           }
@@ -181,12 +249,19 @@ export const useCalendarEventsStore = defineStore(
     }
 
     function exportEvents(): string {
-      return generateICS(events.value)
+      // Export only visible events? or all?
+      // User probably wants to export specific calendar.
+      // For now export all visible events
+      const visibleEvents = events.value.filter((e) =>
+        visibleCalendarIds.value.includes(e.calendarId),
+      )
+      return generateICS(visibleEvents)
     }
 
     return {
       events,
       view,
+      calendars,
       eventsForToday,
       addEvent,
       updateEvent,
@@ -198,29 +273,42 @@ export const useCalendarEventsStore = defineStore(
       setShowDate,
       importEvents,
       exportEvents,
+      addCalendar,
+      updateCalendar,
+      deleteCalendar,
+      toggleCalendarVisibility,
     }
   },
   {
     persist: {
-      pick: ['events', 'view'], // storage key defaults to store id 'calendar'
-      // Need to handle Date serialization?
-      // pinia-plugin-persistedstate uses JSON.stringify/parse by default.
-      // Dates become strings. Need deserializer.
+      pick: ['events', 'view', 'calendars'], // Added calendars to persistence
       serializer: {
         serialize: JSON.stringify,
         deserialize: (str: string) => {
           const data = JSON.parse(str)
-          // Revive dates in events
           if (data.events) {
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             data.events = data.events.map((e: any) => ({
               ...e,
               start: new Date(e.start),
               end: new Date(e.end),
+              // Ensure calendarId exists for migrated data
+              calendarId: e.calendarId || DEFAULT_CALENDAR_ID,
             }))
           }
           if (data.view && data.view.currentDate) {
             data.view.currentDate = new Date(data.view.currentDate)
+          }
+          // Default calendars if missing (migration)
+          if (!data.calendars || data.calendars.length === 0) {
+            data.calendars = [
+              {
+                id: DEFAULT_CALENDAR_ID,
+                name: '我的日历',
+                color: '#3b82f6',
+                isVisible: true,
+              },
+            ]
           }
           return data
         },

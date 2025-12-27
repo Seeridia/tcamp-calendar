@@ -42,8 +42,8 @@ export interface SettingsGroup {
 
 export const settingsSchema: SettingsGroup[] = [
   {
-    group: '',
-    id: '',
+    group: '数据管理',
+    id: 'data',
     items: [
       {
         key: 'manageAccounts',
@@ -51,6 +51,24 @@ export const settingsSchema: SettingsGroup[] = [
         type: 'routerLink',
         options: {
           to: '/settings/manageAccounts',
+        },
+      },
+      {
+        key: 'import',
+        title: '导入 ICS 数据',
+        type: 'button',
+        options: {
+          label: '导入',
+          action: 'import',
+        },
+      },
+      {
+        key: 'export',
+        title: '导出 ICS 数据',
+        type: 'button',
+        options: {
+          label: '导出',
+          action: 'export',
         },
       },
     ],

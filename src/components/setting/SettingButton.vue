@@ -1,10 +1,11 @@
 <script setup lang="ts">
 const props = defineProps<{
-  settingItemKey: string
+  settingItemKey?: string
   settingOption?: {
     label?: string
-    action?: string // e.g., 'export', 'import'
+    action?: string
   }
+  label?: string // Fallback for manual usage
 }>()
 
 const emit = defineEmits<{
@@ -17,10 +18,12 @@ function handleClick() {
 </script>
 
 <template>
-  <button
-    class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-1 px-4 rounded-lg transition-colors text-sm"
-    @click="handleClick"
-  >
-    {{ settingOption?.label || 'Action' }}
-  </button>
+  <div class="flex items-center">
+    <button
+      class="border-none rounded-lg bg-gray-100 dark:bg-neutral-600 text-gray-900 dark:text-gray-100 focus:ring-0 focus:outline-none px-3 py-2 cursor-pointer"
+      @click="handleClick"
+    >
+      {{ label || settingOption?.label || 'Action' }}
+    </button>
+  </div>
 </template>
