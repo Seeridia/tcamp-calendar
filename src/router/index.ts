@@ -45,6 +45,14 @@ const router = createRouter({
           path: 'settings/manageAccounts',
           component: () => import('@/views/settings/ManageAccountsView.vue'),
         },
+        {
+          path: 'event/new',
+          component: () => import('@/views/EventFormView.vue'),
+        },
+        {
+          path: 'event/:id/edit',
+          component: () => import('@/views/EventFormView.vue'),
+        },
       ],
     },
   ],

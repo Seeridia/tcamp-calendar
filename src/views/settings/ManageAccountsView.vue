@@ -1,18 +1,9 @@
 <template>
-  <div class="h-full flex flex-col bg-white dark:bg-black text-gray-900 dark:text-gray-100">
-    <!-- Header -->
-    <div class="flex items-center gap-3 px-4 py-3 border-b border-gray-100 dark:border-neutral-800">
-      <button
-        class="w-8 h-8 flex items-center justify-center -ml-2 rounded-full active:bg-gray-100 dark:active:bg-neutral-800"
-        @click="router.back()"
-      >
-        <ArrowLeft class="w-5 h-5" />
-      </button>
-      <h1 class="text-lg font-medium">日历账号管理</h1>
-    </div>
+  <div>
+    <h2 class="text-4xl mb-4 text-gray-800 dark:text-gray-100">日历账号管理</h2>
 
     <!-- Calendar List -->
-    <div class="flex-1 overflow-y-auto p-4 space-y-3">
+    <div class="space-y-3">
       <div
         v-for="cal in store.calendars"
         :key="cal.id"
@@ -53,8 +44,8 @@
       </div>
     </div>
 
-    <!-- FAB Add Button -->
-    <PrimaryButton @click="openAddModal">
+    <!-- Add Button -->
+    <PrimaryButton class="mt-6" @click="openAddModal">
       <Plus class="w-5 h-5" />
       添加日历
     </PrimaryButton>
@@ -73,12 +64,7 @@
 
           <div class="space-y-1">
             <label class="text-sm text-gray-500">名称</label>
-            <input
-              v-model="form.name"
-              type="text"
-              class="w-full px-4 py-2 bg-gray-100 dark:bg-neutral-800 rounded-xl outline-none focus:ring-2 focus:ring-blue-500"
-              placeholder="例如：工作"
-            />
+            <FormInput v-model="form.name" placeholder="例如：工作" />
           </div>
 
           <div class="space-y-1">
@@ -129,13 +115,12 @@
 
 <script setup lang="ts">
 import { ref, reactive } from 'vue'
-import { useRouter } from 'vue-router'
 import { useCalendarEventsStore } from '@/stores/useCalendarStore'
 import type { CalendarAccount } from '@/models'
-import { ArrowLeft, Plus, MoreVertical, Eye } from 'lucide-vue-next'
+import { Plus, MoreVertical, Eye } from 'lucide-vue-next'
 import PrimaryButton from '@/components/PrimaryButton.vue'
+import FormInput from '@/components/form/FormInput.vue'
 
-const router = useRouter()
 const store = useCalendarEventsStore()
 
 const showModal = ref(false)
@@ -166,7 +151,7 @@ function openAddModal() {
   isEditing.value = false
   editingId.value = null
   form.name = ''
-  form.color = presetColors[0]
+  form.color = presetColors[0] || '#3b82f6'
   showModal.value = true
 }
 

@@ -84,7 +84,7 @@ const menuList = computed<MenuItem[]>(() => {
 
 const toggleMenu = () => (menuVisible.value = !menuVisible.value)
 const openAddModal = () => {
-  console.log('打开添加日程窗口')
+  router.push('/event/new')
 }
 
 const currentTitle = computed(() => store.setShowDate(new Date(), store.view.viewMode))
