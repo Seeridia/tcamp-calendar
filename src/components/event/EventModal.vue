@@ -164,7 +164,8 @@
 <script setup lang="ts">
 import { reactive, computed, watch } from 'vue'
 import { X } from 'lucide-vue-next'
-import { useCalendarEventsStore } from '@/stores/useCalendarStore'
+import { useEventStore } from '@/stores/useEventStore'
+import { useAccountStore } from '@/stores/useAccountStore'
 import type { CalendarEvent } from '@/models'
 import dayjs from 'dayjs'
 
@@ -178,7 +179,8 @@ const emit = defineEmits<{
   (e: 'saved'): void
 }>()
 
-const store = useCalendarEventsStore()
+const eventStore = useEventStore()
+const accountStore = useAccountStore()
 
 const isEditing = computed(() => !!props.event)
 
@@ -196,17 +198,17 @@ const form = reactive({
 })
 
 const presetColors = [
-  '#3b82f6', // Blue
-  '#ef4444', // Red
-  '#22c55e', // Green
-  '#eab308', // Yellow
-  '#a855f7', // Purple
-  '#ec4899', // Pink
-  '#f97316', // Orange
-  '#6b7280', // Gray
+  '#3b82f6', // 蓝色
+  '#ef4444', // 红色
+  '#22c55e', // 绿色
+  '#eab308', // 黄色
+  '#a855f7', // 紫色
+  '#ec4899', // 粉色
+  '#f97316', // 橙色
+  '#6b7280', // 灰色
 ]
 
-const availableCalendars = computed(() => store.calendars)
+const availableCalendars = computed(() => accountStore.calendars)
 
 const canSave = computed(() => {
   return form.title.trim() && form.startDate && form.endDate && form.calendarId
@@ -245,6 +247,7 @@ watch(
   },
 )
 
+/** 重置表单 */
 function resetForm() {
   const now = dayjs()
   form.title = ''
@@ -253,7 +256,7 @@ function resetForm() {
   form.endDate = now.add(1, 'hour').format('YYYY-MM-DD')
   form.endTime = now.add(1, 'hour').format('HH:mm')
   form.allDay = false
-  form.calendarId = store.calendars[0]?.id || ''
+  form.calendarId = accountStore.calendars[0]?.id || ''
   form.location = ''
   form.description = ''
   form.color = '#3b82f6'
@@ -263,6 +266,7 @@ function handleClose() {
   emit('update:visible', false)
 }
 
+/** 保存日程 */
 function handleSave() {
   if (!canSave.value) return
 
@@ -288,19 +292,20 @@ function handleSave() {
 
   if (isEditing.value && props.event) {
     // 更新现有事件
-    store.updateEvent(props.event.id, eventData)
+    eventStore.updateEvent(props.event.id, eventData)
   } else {
     // 创建新事件
-    store.addEvent(eventData as CalendarEvent)
+    eventStore.addEvent(eventData as CalendarEvent)
   }
 
   emit('saved')
   handleClose()
 }
 
+/** 删除日程 */
 function handleDelete() {
   if (props.event) {
-    store.deleteEvent(props.event.id)
+    eventStore.deleteEvent(props.event.id)
     emit('saved')
     handleClose()
   }

@@ -108,7 +108,8 @@
 
 <script setup lang="ts">
 import { reactive, computed, onMounted } from 'vue'
-import { useCalendarEventsStore } from '@/stores/useCalendarStore'
+import { useEventStore } from '@/stores/useEventStore'
+import { useAccountStore } from '@/stores/useAccountStore'
 import { useRouter, useRoute } from 'vue-router'
 import type { CalendarEvent } from '@/models'
 import dayjs from 'dayjs'
@@ -118,7 +119,8 @@ import FormSelect from '@/components/form/FormSelect.vue'
 
 const router = useRouter()
 const route = useRoute()
-const store = useCalendarEventsStore()
+const eventStore = useEventStore()
+const accountStore = useAccountStore()
 
 const eventId = route.params.id as string | undefined
 const isEditing = computed(() => !!eventId)
@@ -137,22 +139,23 @@ const form = reactive({
 })
 
 const presetColors = [
-  '#3b82f6', // Blue
-  '#ef4444', // Red
-  '#22c55e', // Green
-  '#eab308', // Yellow
-  '#a855f7', // Purple
-  '#ec4899', // Pink
-  '#f97316', // Orange
-  '#6b7280', // Gray
+  '#3b82f6', // 蓝色
+  '#ef4444', // 红色
+  '#22c55e', // 绿色
+  '#eab308', // 黄色
+  '#a855f7', // 紫色
+  '#ec4899', // 粉色
+  '#f97316', // 橙色
+  '#6b7280', // 灰色
 ]
 
-const availableCalendars = computed(() => store.calendars)
+const availableCalendars = computed(() => accountStore.calendars)
 
 const canSave = computed(() => {
   return form.title.trim() && form.startDate && form.endDate && form.calendarId
 })
 
+/** 重置表单 */
 function resetForm() {
   const now = dayjs()
   form.title = ''
@@ -161,15 +164,16 @@ function resetForm() {
   form.endDate = now.add(1, 'hour').format('YYYY-MM-DD')
   form.endTime = now.add(1, 'hour').format('HH:mm')
   form.allDay = false
-  form.calendarId = store.calendars[0]?.id || ''
+  form.calendarId = accountStore.calendars[0]?.id || ''
   form.location = ''
   form.description = ''
   form.color = '#3b82f6'
 }
 
+/** 加载事件数据 */
 function loadEvent() {
   if (eventId) {
-    const event = store.events.find((e) => e.id === eventId)
+    const event = eventStore.events.find((e) => e.id === eventId)
     if (event) {
       form.title = event.title
       form.startDate = dayjs(event.start).format('YYYY-MM-DD')
@@ -191,6 +195,7 @@ function handleCancel() {
   router.back()
 }
 
+/** 保存日程 */
 function handleSave() {
   if (!canSave.value) return
 
@@ -216,18 +221,19 @@ function handleSave() {
 
   if (isEditing.value && eventId) {
     // 更新现有事件
-    store.updateEvent(eventId, eventData)
+    eventStore.updateEvent(eventId, eventData)
   } else {
     // 创建新事件
-    store.addEvent(eventData as CalendarEvent)
+    eventStore.addEvent(eventData as CalendarEvent)
   }
 
   router.back()
 }
 
+/** 删除日程 */
 function handleDelete() {
   if (eventId) {
-    store.deleteEvent(eventId)
+    eventStore.deleteEvent(eventId)
     router.back()
   }
 }

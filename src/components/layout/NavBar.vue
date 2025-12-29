@@ -23,11 +23,11 @@
 <script setup lang="ts">
 import { useRoute } from 'vue-router'
 import { Calendar, CalendarDays, CalendarRange, Sun } from 'lucide-vue-next'
-import { useCalendarEventsStore } from '@/stores/useCalendarStore'
+import { useViewStateStore } from '@/stores/useViewStateStore'
 import type { CalendarViewMode } from '@/models/view'
 
 const route = useRoute()
-const calendarStore = useCalendarEventsStore()
+const viewStateStore = useViewStateStore()
 
 const tabs = [
   { label: '年', path: '/year', icon: Calendar, viewMode: 'year' as CalendarViewMode },
@@ -36,7 +36,8 @@ const tabs = [
   { label: '今日', path: '/day', icon: Sun, viewMode: 'day' as CalendarViewMode },
 ]
 
+/** 处理标签点击事件 */
 function handleTabClick(viewMode: CalendarViewMode) {
-  calendarStore.setViewState(viewMode)
+  viewStateStore.setViewState(viewMode)
 }
 </script>

@@ -21,29 +21,19 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import { useCalendarEventsStore } from '@/stores/useCalendarStore'
-import EventCard from '@/components/ui/EventCard.vue'
+import { useEventStore } from '@/stores/useEventStore'
+import EventCard from '@/components/event/EventCard.vue'
 
-const store = useCalendarEventsStore()
+const eventStore = useEventStore()
 const searchQuery = ref('')
 
 const filteredEvents = computed(() => {
   if (!searchQuery.value.trim()) return []
 
   const query = searchQuery.value.toLowerCase()
-  return store.events.filter(
+  return eventStore.events.filter(
     (event) =>
       event.title.toLowerCase().includes(query) || event.description?.toLowerCase().includes(query),
   )
 })
-
-const formatDate = (date: Date) => {
-  return new Date(date).toLocaleDateString('zh-CN', {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-  })
-}
 </script>

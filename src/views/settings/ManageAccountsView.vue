@@ -5,7 +5,7 @@
     <!-- Calendar List -->
     <div class="space-y-3">
       <div
-        v-for="cal in store.calendars"
+        v-for="cal in accountStore.calendars"
         :key="cal.id"
         class="flex items-center justify-between p-4 bg-gray-50 dark:bg-neutral-900 rounded-xl"
       >
@@ -115,13 +115,13 @@
 
 <script setup lang="ts">
 import { ref, reactive } from 'vue'
-import { useCalendarEventsStore } from '@/stores/useCalendarStore'
+import { useAccountStore } from '@/stores/useAccountStore'
 import type { CalendarAccount } from '@/models'
 import { Plus, MoreVertical, Eye } from 'lucide-vue-next'
-import PrimaryButton from '@/components/PrimaryButton.vue'
+import PrimaryButton from '@/components/ui/PrimaryButton.vue'
 import FormInput from '@/components/form/FormInput.vue'
 
-const store = useCalendarEventsStore()
+const accountStore = useAccountStore()
 
 const showModal = ref(false)
 const isEditing = ref(false)
@@ -133,20 +133,22 @@ const form = reactive({
 })
 
 const presetColors = [
-  '#3b82f6', // Blue
-  '#ef4444', // Red
-  '#22c55e', // Green
-  '#eab308', // Yellow
-  '#a855f7', // Purple
-  '#ec4899', // Pink
-  '#f97316', // Orange
-  '#6b7280', // Gray
+  '#3b82f6', // 蓝色
+  '#ef4444', // 红色
+  '#22c55e', // 绿色
+  '#eab308', // 黄色
+  '#a855f7', // 紫色
+  '#ec4899', // 粉色
+  '#f97316', // 橙色
+  '#6b7280', // 灰色
 ]
 
+/** 切换日历显示状态 */
 function toggleVisibility(id: string) {
-  store.toggleCalendarVisibility(id)
+  accountStore.toggleCalendarVisibility(id)
 }
 
+/** 打开添加日历弹窗 */
 function openAddModal() {
   isEditing.value = false
   editingId.value = null
@@ -155,6 +157,7 @@ function openAddModal() {
   showModal.value = true
 }
 
+/** 打开编辑日历弹窗 */
 function openEditModal(cal: CalendarAccount) {
   isEditing.value = true
   editingId.value = cal.id
@@ -167,25 +170,25 @@ function closeModal() {
   showModal.value = false
 }
 
+/** 保存日历设置 */
 function handleSave() {
   if (!form.name) return
 
   if (isEditing.value && editingId.value) {
-    store.updateCalendar(editingId.value, {
+    accountStore.updateCalendar(editingId.value, {
       name: form.name,
       color: form.color,
     })
   } else {
-    store.addCalendar(form.name, form.color)
+    accountStore.addCalendar(form.name, form.color)
   }
   closeModal()
 }
 
+/** 删除日历 */
 function handleDelete() {
   if (editingId.value) {
-    // Confirm?
-    // For now direct delete
-    store.deleteCalendar(editingId.value)
+    accountStore.deleteCalendar(editingId.value)
     closeModal()
   }
 }

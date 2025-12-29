@@ -64,8 +64,9 @@ import { ref, computed, onMounted } from 'vue'
 import axios from 'axios'
 import dayjs from 'dayjs'
 import 'dayjs/locale/zh-cn'
-import { useCalendarEventsStore } from '@/stores/useCalendarStore'
-import EventCard from '@/components/ui/EventCard.vue'
+import { useEventStore } from '@/stores/useEventStore'
+import { useViewStateStore } from '@/stores/useViewStateStore'
+import EventCard from '@/components/event/EventCard.vue'
 import { Lunar } from 'lunar-javascript'
 
 dayjs.locale('zh-cn')
@@ -84,8 +85,11 @@ const imageInfo = ref<ImageInfoType>({
   copyright: '',
 })
 
-const eventStore = useCalendarEventsStore()
-const eventTodayList = eventStore.eventsForToday
+const eventStore = useEventStore()
+const viewStateStore = useViewStateStore()
+
+// 获取今天的事件列表
+const eventTodayList = computed(() => eventStore.eventsForToday)
 
 // 当前日期信息
 const now = dayjs()
@@ -97,7 +101,7 @@ const weekDay = computed(() => {
   return days[now.day()]
 })
 
-// 农历信息（使用lunar-javascript库）
+// 农历信息
 const lunar = computed(() => Lunar.fromDate(now.toDate()))
 const lunarYear = computed(
   () => lunar.value.getMonthInGanZhi() + '月 ' + lunar.value.getDayInGanZhi() + '日',
@@ -105,6 +109,7 @@ const lunarYear = computed(
 const lunarMonth = computed(() => lunar.value.getMonthInChinese() + '月')
 const lunarDay = computed(() => lunar.value.getDayInChinese())
 
+/** 获取 Bing 每日图片 */
 async function fetchImageUrl() {
   try {
     const cachedData = localStorage.getItem('bingImageCache')
@@ -126,12 +131,12 @@ async function fetchImageUrl() {
     localStorage.setItem('bingImageCache', JSON.stringify(newImageInfo))
     localStorage.setItem('bingImageCacheTime', now.toString())
   } catch (error) {
-    console.error('Error fetching image URL:', error)
+    console.error('获取图片 URL 失败:', error)
   }
 }
 
 onMounted(() => {
   fetchImageUrl()
-  eventStore.setViewState('day')
+  viewStateStore.setViewState('day')
 })
 </script>

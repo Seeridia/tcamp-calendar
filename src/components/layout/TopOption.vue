@@ -37,14 +37,14 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import { useCalendarEventsStore } from '@/stores/useCalendarStore'
+import { useViewStateStore } from '@/stores/useViewStateStore'
 import { Menu, Plus } from 'lucide-vue-next'
 import router from '@/router'
 import { useRoute } from 'vue-router'
 import type { MenuItem } from '@/models/menuItem'
 import TopOptionMenu from './TopOptionMenu.vue'
 
-const store = useCalendarEventsStore()
+const viewStateStore = useViewStateStore()
 const route = useRoute()
 const menuVisible = ref(false)
 const menuButton = ref<HTMLElement>()
@@ -68,7 +68,7 @@ const menuList = computed<MenuItem[]>(() => {
     },
   ]
 
-  // 如果当前在 /day 页面，添加"分享"选项
+  // 如果当前在 /day 页面，添加“分享”选项
   if (route.path === '/day') {
     baseMenu.splice(1, 0, {
       id: 3,
@@ -87,7 +87,9 @@ const openAddModal = () => {
   router.push('/event/new')
 }
 
-const currentTitle = computed(() => store.setShowDate(new Date(), store.view.viewMode))
+const currentTitle = computed(() =>
+  viewStateStore.setShowDate(viewStateStore.view.currentDate, viewStateStore.view.viewMode),
+)
 
 // 计算菜单弹窗的位置
 const menuPosition = computed(() => {

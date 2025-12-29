@@ -18,7 +18,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import SelectionMenu from '../SelectionMenu.vue'
+import SelectionMenu from '@/components/ui/SelectionMenu.vue'
 import { useUserSettingsStore } from '@/stores/userSettingsStore'
 import type { SettingConfig } from '@/models/settingConfig'
 

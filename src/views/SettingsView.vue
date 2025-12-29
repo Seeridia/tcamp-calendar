@@ -30,7 +30,7 @@
 
 <script setup lang="ts">
 import { settingsSchema } from '@/config/settingsSchema'
-import { useCalendarEventsStore } from '@/stores/useCalendarStore'
+import { useEventStore } from '@/stores/useEventStore'
 import SettingSelection from '@/components/setting/SettingSelection.vue'
 import SettingSwitch from '@/components/setting/SettingSwitch.vue'
 import SettingInput from '@/components/setting/SettingInput.vue'
@@ -38,7 +38,7 @@ import SettingRouterLink from '@/components/setting/SettingRouterLink.vue'
 import SettingButton from '@/components/setting/SettingButton.vue'
 import { ref } from 'vue'
 
-// Component 和 设置类型 的映射
+/** 组件与设置类型的映射 */
 const componentMap = {
   selection: SettingSelection,
   switch: SettingSwitch,
@@ -47,9 +47,10 @@ const componentMap = {
   button: SettingButton,
 }
 
-const store = useCalendarEventsStore()
+const eventStore = useEventStore()
 const fileInput = ref<HTMLInputElement | null>(null)
 
+/** 处理设置项点击事件 */
 function handleSettingClick(action?: string) {
   if (action === 'export') {
     handleExport()
@@ -58,8 +59,9 @@ function handleSettingClick(action?: string) {
   }
 }
 
+/** 导出日程数据 */
 function handleExport() {
-  const icsData = store.exportEvents()
+  const icsData = eventStore.exportEvents()
   const blob = new Blob([icsData], { type: 'text/calendar;charset=utf-8' })
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
@@ -70,15 +72,16 @@ function handleExport() {
   document.body.removeChild(link)
 }
 
+/** 处理文件导入 */
 async function handleFileChange(event: Event) {
   const target = event.target as HTMLInputElement
   if (target.files && target.files.length > 0) {
     const file = target.files[0]
     if (file) {
       const text = await file.text()
-      const count = store.importEvents(text)
+      const count = eventStore.importEvents(text)
       alert(`成功导入 ${count} 个事件`)
-      // Clear input
+      // 清理输入框
       target.value = ''
     }
   }

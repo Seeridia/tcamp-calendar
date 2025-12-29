@@ -74,24 +74,26 @@
 <script setup lang="ts">
 import { computed, ref, onMounted, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
-import { useCalendarEventsStore } from '@/stores/useCalendarStore'
+import { useEventStore } from '@/stores/useEventStore'
+import { useViewStateStore } from '@/stores/useViewStateStore'
 import dayjs from 'dayjs'
 import isToday from 'dayjs/plugin/isToday'
 
 dayjs.extend(isToday)
 dayjs.locale('zh-cn')
 
-const store = useCalendarEventsStore()
+const eventStore = useEventStore()
+const viewStateStore = useViewStateStore()
 const router = useRouter()
 const scrollContainer = ref<HTMLElement | null>(null)
 
-// Current year displayed in header (could be dynamic based on scroll, but for now simple)
-const currentYear = computed(() => dayjs(store.view.currentDate).year())
+// 顶部显示的当前年份
+const currentYear = computed(() => dayjs(viewStateStore.view.currentDate).year())
 
-// Generate a range of months (e.g., -2 years to +2 years from current date)
+// 生成月份列表（当前日期前后各2年）
 const months = computed(() => {
-  const centerDate = dayjs(store.view.currentDate)
-  const rangeYears = 2 // 2 years before and after
+  const centerDate = dayjs(viewStateStore.view.currentDate)
+  const rangeYears = 2
   const start = centerDate.subtract(rangeYears, 'year').startOf('year')
   const totalMonths = (rangeYears * 2 + 1) * 12
 
@@ -100,26 +102,26 @@ const months = computed(() => {
   for (let i = 0; i < totalMonths; i++) {
     const monthStart = start.add(i, 'month')
     const year = monthStart.year()
-    const m = monthStart.month() // 0-11
+    const m = monthStart.month()
 
-    // Days generation for mini grid
-    let startDay: number = monthStart.day() // 0 (Sun) to 6 (Sat)
-    if (startDay === 0) startDay = 7 // Adjust for Monday start (1-7)
+    // 生成迷你网格的天数
+    let startDay: number = monthStart.day()
+    if (startDay === 0) startDay = 7 // 调整为周一作为起始
     const padStart = startDay - 1
 
     const days = []
-    // Padding
+    // 填充空白
     for (let p = 0; p < padStart; p++) {
       days.push({ dateStr: `pad-${year}-${m}-${p}`, dayNum: null })
     }
 
-    // Actual days
+    // 实际天数
     const daysInMonth = monthStart.daysInMonth()
     for (let d = 1; d <= daysInMonth; d++) {
       const date = monthStart.date(d)
-      // Event check
+      // 检查是否有事件
       const hasEvents =
-        store.getEventsBetween(date.startOf('day').toDate(), date.endOf('day').toDate()).length > 0
+        eventStore.getEventsBetween(date.startOf('day').toDate(), date.endOf('day').toDate()).length > 0
 
       days.push({
         dateStr: date.format('YYYY-MM-DD'),
@@ -142,19 +144,20 @@ const months = computed(() => {
 })
 
 function backToToday() {
-  store.setCurrentDate(new Date())
+  viewStateStore.setCurrentDate(new Date())
   scrollToCurrentMonth()
 }
 
 function handleMonthClick(date: Date) {
-  store.setCurrentDate(date)
-  store.setViewState('month')
+  viewStateStore.setCurrentDate(date)
+  viewStateStore.setViewState('month')
   router.push('/month')
 }
 
+/** 滚动到当前月份 */
 async function scrollToCurrentMonth() {
   await nextTick()
-  const current = dayjs(store.view.currentDate)
+  const current = dayjs(viewStateStore.view.currentDate)
   const id = `month-${current.year()}-${current.month()}`
   const el = document.getElementById(id)
   if (el) {

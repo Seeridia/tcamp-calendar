@@ -108,7 +108,8 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue'
-import { useCalendarEventsStore } from '@/stores/useCalendarStore'
+import { useEventStore } from '@/stores/useEventStore'
+import { useViewStateStore } from '@/stores/useViewStateStore'
 import { useUserSettingsStore } from '@/stores/userSettingsStore'
 import dayjs from 'dayjs'
 import isToday from 'dayjs/plugin/isToday'
@@ -119,14 +120,15 @@ dayjs.extend(isToday)
 dayjs.extend(weekday)
 dayjs.locale('zh-cn')
 
-const store = useCalendarEventsStore()
+const eventStore = useEventStore()
+const viewStateStore = useViewStateStore()
 const settingsStore = useUserSettingsStore()
-const currentDate = computed(() => store.view.currentDate)
+const currentDate = computed(() => viewStateStore.view.currentDate)
 
 const currentMonthStr = computed(() => dayjs(currentDate.value).format('YYYY年 M月'))
 const hours = Array.from({ length: 24 }, (_, i) => i)
 
-// Helper to format hour based on setting
+/** 格式化小时显示 */
 function formatHour(h: number) {
   const mode = settingsStore.settingConfig?.display?.timeFormatHour || '24'
   if (mode === '24') return `${h}:00`
@@ -136,19 +138,15 @@ function formatHour(h: number) {
 }
 
 const weekDays = computed(() => {
-  const startDaySetting = Number(settingsStore.settingConfig?.display?.startDayOfWeek ?? 1) // Default Monday
+  const startDaySetting = Number(settingsStore.settingConfig?.display?.startDayOfWeek ?? 1)
 
-  // Calculate start of week based on setting
-  // dayjs().day() returns 0 (Sun) to 6 (Sat)
-  // We want to find the previous (or today) date that matches startDaySetting
-
-  const currentDay = dayjs(currentDate.value).day() // 0-6
+  // 根据周起始日设置计算本周的第一天
+  const currentDay = dayjs(currentDate.value).day()
   let diff = currentDay - startDaySetting
   if (diff < 0) diff += 7
 
   const start = dayjs(currentDate.value).subtract(diff, 'day')
-
-  const dayNamesRaw = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'] // 0-6
+  const dayNamesRaw = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
 
   return Array.from({ length: 7 }, (_, i) => {
     const d = start.add(i, 'day')
@@ -165,36 +163,36 @@ const weekDays = computed(() => {
 })
 
 function backToToday() {
-  store.setCurrentDate(new Date())
+  viewStateStore.setCurrentDate(new Date())
 }
 
 function handleDayClick(date: Date) {
-  store.setCurrentDate(date)
+  viewStateStore.setCurrentDate(date)
 }
 
 function getEventsForDay(date: Date) {
   const start = dayjs(date).startOf('day').toDate()
   const end = dayjs(date).endOf('day').toDate()
-  return store.getEventsBetween(start, end)
+  return eventStore.getEventsBetween(start, end)
 }
 
+/** 获取事件样式 */
 function getEventStyle(event: CalendarEvent) {
   const start = dayjs(event.start)
   const end = dayjs(event.end)
 
-  // Calculate top offset (minutes from midnight)
+  // 计算顶部偏移（距离午夜的分钟数）
   const startMinutes = start.hour() * 60 + start.minute()
-  const top = startMinutes // 1px per minute for simplicity?
-  // Grid height: 60px per hour -> 1px per minute. Perfect.
+  const top = startMinutes
 
-  // Calculate height
+  // 计算高度（每分钟1像素）
   let durationMinutes = end.diff(start, 'minute')
-  if (durationMinutes < 15) durationMinutes = 15 // min height
+  if (durationMinutes < 15) durationMinutes = 15 // 最小高度
 
   return {
     top: `${top}px`,
     height: `${durationMinutes}px`,
-    backgroundColor: `${event.color || '#3b82f6'}15`, // 15% opacity
+    backgroundColor: `${event.color || '#3b82f6'}15`,
     borderColor: event.color || '#3b82f6',
     color: event.color || '#3b82f6',
   }
@@ -208,7 +206,7 @@ function handleEventClick(event: CalendarEvent) {
   console.log('Event clicked:', event)
 }
 
-// Current time indicator logic
+// 当前时刻指示器逻辑
 const currentTimeTop = ref(0)
 let timer: ReturnType<typeof setInterval> | undefined
 
@@ -224,20 +222,19 @@ onMounted(() => {
   updateTime()
   timer = setInterval(updateTime, 60000)
 
-  // Auto scroll to 8:00 or current time
+  // 自动滚动到 8:00 或当前时刻
   if (scrollContainer.value) {
-    const targetScroll = Math.max(0, currentTimeTop.value - 200) // Scroll to a bit above now, or 0
-    // Or default to 8:00 (480px)
+    const targetScroll = Math.max(0, currentTimeTop.value - 200)
     const eightAM = 480
     scrollContainer.value.scrollTop = targetScroll > eightAM ? targetScroll : eightAM
   }
 })
 
 onUnmounted(() => {
-  clearInterval(timer)
+  if (timer) clearInterval(timer)
 })
 
-// Swipe navigation
+// 滑动导航
 const touchStart = ref({ x: 0, y: 0 })
 const touchEnd = ref({ x: 0, y: 0 })
 const minSwipeDistance = 50
@@ -266,13 +263,12 @@ function handleTouchEnd() {
   const distanceX = touchEnd.value.x - touchStart.value.x
   const distanceY = touchEnd.value.y - touchStart.value.y
 
-  // Ensure it's a horizontal swipe and long enough
   if (Math.abs(distanceX) > minSwipeDistance && Math.abs(distanceY) < Math.abs(distanceX)) {
     if (distanceX > 0) {
-      // Swipe Right -> Previous Week
+      // 向右滑动 -> 上一周
       changeWeek(-1)
     } else {
-      // Swipe Left -> Next Week
+      // 向左滑动 -> 下一周
       changeWeek(1)
     }
   }
@@ -280,6 +276,6 @@ function handleTouchEnd() {
 
 function changeWeek(delta: number) {
   const newDate = dayjs(currentDate.value).add(delta, 'week').toDate()
-  store.setCurrentDate(newDate)
+  viewStateStore.setCurrentDate(newDate)
 }
 </script>

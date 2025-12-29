@@ -116,28 +116,27 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { useCalendarEventsStore } from '@/stores/useCalendarStore'
+import { useEventStore } from '@/stores/useEventStore'
+import { useViewStateStore } from '@/stores/useViewStateStore'
+import { useUserSettingsStore } from '@/stores/userSettingsStore'
 import type { CalendarEvent } from '@/models'
-import EventCard from '@/components/ui/EventCard.vue'
+import EventCard from '@/components/event/EventCard.vue'
 import dayjs from 'dayjs'
 import isToday from 'dayjs/plugin/isToday'
 import { Lunar } from 'lunar-javascript'
 
-import { useUserSettingsStore } from '@/stores/userSettingsStore'
-
 dayjs.extend(isToday)
-const store = useCalendarEventsStore()
+const eventStore = useEventStore()
+const viewStateStore = useViewStateStore()
 const settingsStore = useUserSettingsStore()
 
-// 监听 store 中的日期变化
-const currentDate = computed(() => store.view.currentDate)
+// 监听视图状态中的当前日期
+const currentDate = computed(() => viewStateStore.view.currentDate)
 
 const weekDays = computed(() => {
   const startDaySetting = Number(settingsStore.settingConfig?.display?.startDayOfWeek ?? 1)
   const days = ['日', '一', '二', '三', '四', '五', '六']
-  // Rotate array based on startDaySetting
-  // If startDaySetting is 1 (Mon), we want [一, ..., 日]
-  // If 0 (Sun), [日, ..., 六]
+  // 根据设置的每周起始日进行旋转
   if (startDaySetting === 0) return days
   return [...days.slice(1), days[0]]
 })
@@ -149,7 +148,7 @@ const currentMonthStr = computed(() => {
 const selectedDateEvents = computed(() => {
   const startOfDay = dayjs(currentDate.value).startOf('day').toDate()
   const endOfDay = dayjs(currentDate.value).endOf('day').toDate()
-  return store.getEventsBetween(startOfDay, endOfDay)
+  return eventStore.getEventsBetween(startOfDay, endOfDay)
 })
 
 // 生成日历网格数据
@@ -157,7 +156,7 @@ const calendarDays = computed(() => {
   const current = dayjs(currentDate.value)
   const startDaySetting = Number(settingsStore.settingConfig?.display?.startDayOfWeek ?? 1)
 
-  // Find the first day of the grid
+  // 查找网格的第一天
   const startOfMonth = current.startOf('month')
   const startOfMonthDay = startOfMonth.day() // 0-6
 
@@ -179,12 +178,10 @@ const calendarDays = computed(() => {
       lunarDayStr = lunar.getMonthInChinese() + '月'
     }
 
-    // 检查是否有事件 (优化：这里只检查有没有，不需要获取全部)
+    // 检查是否有事件
     const startOfDay = d.startOf('day').toDate()
     const endOfDay = d.endOf('day').toDate()
-    // 这里简单的复用现有方法，虽然有性能成本，但对于1个月的数据量是可以的
-    // 后续可以优化为 mapping 预查
-    const hasEvents = store.getEventsBetween(startOfDay, endOfDay).length > 0
+    const hasEvents = eventStore.getEventsBetween(startOfDay, endOfDay).length > 0
 
     // 检查是否是被选中的日期
     const isSelected = d.isSame(current, 'day')
@@ -205,8 +202,7 @@ const calendarDays = computed(() => {
 })
 
 function handleDayClick(date: Date) {
-  store.setCurrentDate(date)
-  // Month View 下保持 viewMode 不变，只改变 currentDate
+  viewStateStore.setCurrentDate(date)
 }
 
 const touchStart = ref({ x: 0, y: 0 })
@@ -251,21 +247,16 @@ function handleTouchEnd() {
 
 function changeMonth(delta: number) {
   const newDate = dayjs(currentDate.value).add(delta, 'month').toDate()
-  store.setCurrentDate(newDate)
+  viewStateStore.setCurrentDate(newDate)
 }
 
-// 确保 locale
 dayjs.locale('zh-cn')
 
 function backToToday() {
-  store.setCurrentDate(new Date())
+  viewStateStore.setCurrentDate(new Date())
 }
-
-// 需要导入 CalendarEvent 类型
 
 function handleEventClick(event: CalendarEvent) {
   console.log('Event clicked:', event)
-  // 这里后续可以弹窗显示详情，或者跳转到编辑页
-  // 暂时先只打印日志
 }
 </script>
