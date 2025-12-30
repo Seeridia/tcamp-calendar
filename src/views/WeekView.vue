@@ -1,9 +1,7 @@
 <template>
   <div
-    class="flex flex-col h-full relative"
-    @touchstart="handleTouchStart"
-    @touchmove="handleTouchMove"
-    @touchend="handleTouchEnd"
+    ref="swipeTarget"
+    class="flex-1 flex flex-col min-h-0 bg-white dark:bg-neutral-900 transition-all duration-300 ease-in-out"
   >
     <!-- Top Bar -->
     <div
@@ -116,6 +114,8 @@ import isToday from 'dayjs/plugin/isToday'
 import weekday from 'dayjs/plugin/weekday'
 import type { CalendarEvent } from '@/models'
 
+import { useSwipe } from '@vueuse/core'
+
 dayjs.extend(isToday)
 dayjs.extend(weekday)
 dayjs.locale('zh-cn')
@@ -124,6 +124,15 @@ const eventStore = useEventStore()
 const viewStateStore = useViewStateStore()
 const settingsStore = useUserSettingsStore()
 const currentDate = computed(() => viewStateStore.view.currentDate)
+
+const swipeTarget = ref<HTMLElement | null>(null)
+useSwipe(swipeTarget, {
+  threshold: 50,
+  onSwipeEnd(e, direction) {
+    if (direction === 'left') changeWeek(1)
+    if (direction === 'right') changeWeek(-1)
+  },
+})
 
 const currentMonthStr = computed(() => dayjs(currentDate.value).format('YYYY年 M月'))
 const hours = Array.from({ length: 24 }, (_, i) => i)
@@ -234,45 +243,6 @@ onUnmounted(() => {
   if (timer) clearInterval(timer)
 })
 
-// 滑动导航
-const touchStart = ref({ x: 0, y: 0 })
-const touchEnd = ref({ x: 0, y: 0 })
-const minSwipeDistance = 50
-
-function handleTouchStart(e: TouchEvent) {
-  if (e.changedTouches.length > 0) {
-    const touch = e.changedTouches[0]!
-    touchStart.value = {
-      x: touch.screenX,
-      y: touch.screenY,
-    }
-  }
-}
-
-function handleTouchMove(e: TouchEvent) {
-  if (e.changedTouches.length > 0) {
-    const touch = e.changedTouches[0]!
-    touchEnd.value = {
-      x: touch.screenX,
-      y: touch.screenY,
-    }
-  }
-}
-
-function handleTouchEnd() {
-  const distanceX = touchEnd.value.x - touchStart.value.x
-  const distanceY = touchEnd.value.y - touchStart.value.y
-
-  if (Math.abs(distanceX) > minSwipeDistance && Math.abs(distanceY) < Math.abs(distanceX)) {
-    if (distanceX > 0) {
-      // 向右滑动 -> 上一周
-      changeWeek(-1)
-    } else {
-      // 向左滑动 -> 下一周
-      changeWeek(1)
-    }
-  }
-}
 
 function changeWeek(delta: number) {
   const newDate = dayjs(currentDate.value).add(delta, 'week').toDate()

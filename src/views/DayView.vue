@@ -60,31 +60,19 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
-import axios from 'axios'
+import { computed, onMounted } from 'vue'
 import dayjs from 'dayjs'
 import 'dayjs/locale/zh-cn'
 import { useEventStore } from '@/stores/useEventStore'
 import { useViewStateStore } from '@/stores/useViewStateStore'
 import EventCard from '@/components/event/EventCard.vue'
-import { Lunar } from 'lunar-javascript'
+import { getLunarInfo } from '@/utils/date'
 
 dayjs.locale('zh-cn')
 
-const BING_IMAGE_FETCH_URL = 'https://api.xygeng.cn/bing'
+import { useBingImage } from '@/composables/useBingImage'
 
-type ImageInfoType = {
-  url: string
-  title: string
-  copyright: string
-}
-
-const imageInfo = ref<ImageInfoType>({
-  url: '',
-  title: '',
-  copyright: '',
-})
-
+const { imageInfo, fetchImageUrl } = useBingImage()
 const eventStore = useEventStore()
 const viewStateStore = useViewStateStore()
 
@@ -96,44 +84,13 @@ const now = dayjs()
 const currentYear = computed(() => now.format('YYYY'))
 const currentMonth = computed(() => now.format('MM'))
 const currentDay = computed(() => now.format('DD'))
-const weekDay = computed(() => {
-  const days = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六']
-  return days[now.day()]
-})
+const weekDay = computed(() => now.format('dddd'))
 
 // 农历信息
-const lunar = computed(() => Lunar.fromDate(now.toDate()))
-const lunarYear = computed(
-  () => lunar.value.getMonthInGanZhi() + '月 ' + lunar.value.getDayInGanZhi() + '日',
-)
-const lunarMonth = computed(() => lunar.value.getMonthInChinese() + '月')
-const lunarDay = computed(() => lunar.value.getDayInChinese())
-
-/** 获取 Bing 每日图片 */
-async function fetchImageUrl() {
-  try {
-    const cachedData = localStorage.getItem('bingImageCache')
-    const cacheTime = localStorage.getItem('bingImageCacheTime')
-    const now = Date.now()
-
-    if (cachedData && cacheTime && now - parseInt(cacheTime) < 24 * 60 * 60 * 1000) {
-      const cached = JSON.parse(cachedData)
-      imageInfo.value = cached
-      return
-    }
-    const response = await axios.get(BING_IMAGE_FETCH_URL)
-    const newImageInfo = {
-      url: response.data.data.urls[0],
-      title: response.data.data.title,
-      copyright: response.data.data.copyright,
-    }
-    imageInfo.value = newImageInfo
-    localStorage.setItem('bingImageCache', JSON.stringify(newImageInfo))
-    localStorage.setItem('bingImageCacheTime', now.toString())
-  } catch (error) {
-    console.error('获取图片 URL 失败:', error)
-  }
-}
+const lunar = computed(() => getLunarInfo(now.toDate()))
+const lunarYear = computed(() => `${lunar.value.monthInGanZhi}月 ${lunar.value.dayInGanZhi}日`)
+const lunarMonth = computed(() => lunar.value.monthInChinese + '月')
+const lunarDay = computed(() => lunar.value.dayInChinese)
 
 onMounted(() => {
   fetchImageUrl()

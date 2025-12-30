@@ -77,10 +77,6 @@ import { useRouter } from 'vue-router'
 import { useEventStore } from '@/stores/useEventStore'
 import { useViewStateStore } from '@/stores/useViewStateStore'
 import dayjs from 'dayjs'
-import isToday from 'dayjs/plugin/isToday'
-
-dayjs.extend(isToday)
-dayjs.locale('zh-cn')
 
 const eventStore = useEventStore()
 const viewStateStore = useViewStateStore()
@@ -132,7 +128,7 @@ const months = computed(() => {
     }
 
     result.push({
-      id: `${year}-${m}`,
+      id: `month-${year}-${m}`,
       date: monthStart.toDate(),
       year: year,
       monthIndex: m,

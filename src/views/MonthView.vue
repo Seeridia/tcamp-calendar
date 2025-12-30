@@ -29,11 +29,9 @@
 
   <!-- 日历网格 -->
   <div
+    ref="swipeTarget"
     class="grid grid-cols-7 px-4 gap-y-1 transition-all duration-300 ease-in-out"
     :class="{ 'opacity-100': true }"
-    @touchstart="handleTouchStart"
-    @touchmove="handleTouchMove"
-    @touchend="handleTouchEnd"
   >
     <div
       v-for="day in calendarDays"
@@ -122,23 +120,28 @@ import { useUserSettingsStore } from '@/stores/userSettingsStore'
 import type { CalendarEvent } from '@/models'
 import EventCard from '@/components/event/EventCard.vue'
 import dayjs from 'dayjs'
-import isToday from 'dayjs/plugin/isToday'
-import { Lunar } from 'lunar-javascript'
+import { getWeekDays, generateMonthGrid, getLunarInfo } from '@/utils/date'
+import { useSwipe } from '@vueuse/core'
 
-dayjs.extend(isToday)
 const eventStore = useEventStore()
 const viewStateStore = useViewStateStore()
 const settingsStore = useUserSettingsStore()
+
+const swipeTarget = ref<HTMLElement | null>(null)
+useSwipe(swipeTarget, {
+  threshold: 50,
+  onSwipeEnd(e, direction) {
+    if (direction === 'left') changeMonth(1)
+    if (direction === 'right') changeMonth(-1)
+  },
+})
 
 // 监听视图状态中的当前日期
 const currentDate = computed(() => viewStateStore.view.currentDate)
 
 const weekDays = computed(() => {
   const startDaySetting = Number(settingsStore.settingConfig?.display?.startDayOfWeek ?? 1)
-  const days = ['日', '一', '二', '三', '四', '五', '六']
-  // 根据设置的每周起始日进行旋转
-  if (startDaySetting === 0) return days
-  return [...days.slice(1), days[0]]
+  return getWeekDays(startDaySetting)
 })
 
 const currentMonthStr = computed(() => {
@@ -153,97 +156,32 @@ const selectedDateEvents = computed(() => {
 
 // 生成日历网格数据
 const calendarDays = computed(() => {
-  const current = dayjs(currentDate.value)
   const startDaySetting = Number(settingsStore.settingConfig?.display?.startDayOfWeek ?? 1)
+  const grid = generateMonthGrid(currentDate.value, startDaySetting)
 
-  // 查找网格的第一天
-  const startOfMonth = current.startOf('month')
-  const startOfMonthDay = startOfMonth.day() // 0-6
-
-  let diff = startOfMonthDay - startDaySetting
-  if (diff < 0) diff += 7
-
-  const startDate = startOfMonth.subtract(diff, 'day')
-
-  const gridDays = []
-  // 6行 * 7列 = 42天
-  for (let i = 0; i < 42; i++) {
-    const d = startDate.add(i, 'day')
-    const lunar = Lunar.fromDate(d.toDate())
-
-    // 优先显示节气，其次显示农历日
-    const lunarTerm = lunar.getJieQi()
-    let lunarDayStr = lunar.getDayInChinese()
-    if (lunarDayStr === '初一') {
-      lunarDayStr = lunar.getMonthInChinese() + '月'
-    }
+  return grid.map((day) => {
+    const { lunarDay, lunarTerm } = getLunarInfo(day.date)
+    const isSelected = dayjs(day.date).isSame(currentDate.value, 'day')
 
     // 检查是否有事件
-    const startOfDay = d.startOf('day').toDate()
-    const endOfDay = d.endOf('day').toDate()
+    const startOfDay = dayjs(day.date).startOf('day').toDate()
+    const endOfDay = dayjs(day.date).endOf('day').toDate()
     const hasEvents = eventStore.getEventsBetween(startOfDay, endOfDay).length > 0
 
-    // 检查是否是被选中的日期
-    const isSelected = d.isSame(current, 'day')
-
-    gridDays.push({
-      date: d.toDate(),
-      dateStr: d.format('YYYY-MM-DD'),
-      dayNum: d.date(),
-      isCurrentMonth: d.month() === current.month(),
-      isToday: d.isToday(),
+    return {
+      ...day,
       isSelected,
-      lunarDay: lunarDayStr,
-      lunarTerm: lunarTerm,
+      lunarDay,
+      lunarTerm,
       hasEvents,
-    })
-  }
-  return gridDays
+    }
+  })
 })
 
 function handleDayClick(date: Date) {
   viewStateStore.setCurrentDate(date)
 }
 
-const touchStart = ref({ x: 0, y: 0 })
-const touchEnd = ref({ x: 0, y: 0 })
-const minSwipeDistance = 50 // 最小滑动距离
-
-function handleTouchStart(e: TouchEvent) {
-  if (e.changedTouches.length > 0) {
-    const touch = e.changedTouches[0]!
-    touchStart.value = {
-      x: touch.screenX,
-      y: touch.screenY,
-    }
-  }
-}
-
-function handleTouchMove(e: TouchEvent) {
-  if (e.changedTouches.length > 0) {
-    const touch = e.changedTouches[0]!
-    touchEnd.value = {
-      x: touch.screenX,
-      y: touch.screenY,
-    }
-  }
-}
-
-function handleTouchEnd() {
-  const distanceX = touchEnd.value.x - touchStart.value.x
-  const distanceY = touchEnd.value.y - touchStart.value.y
-
-  // 确保是水平滑动，且距离足够
-  if (Math.abs(distanceX) > minSwipeDistance && Math.abs(distanceY) < Math.abs(distanceX)) {
-    if (distanceX > 0) {
-      // 向右滑动 -> 上个月
-      changeMonth(-1)
-    } else {
-      // 向左滑动 -> 下个月
-      changeMonth(1)
-    }
-  }
-}
 
 function changeMonth(delta: number) {
   const newDate = dayjs(currentDate.value).add(delta, 'month').toDate()
