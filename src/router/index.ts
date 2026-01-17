@@ -8,10 +8,6 @@ const router = createRouter({
       component: () => import('@/layout/MainLayout.vue'),
       children: [
         {
-          path: 'year',
-          component: () => import('@/views/YearView.vue'),
-        },
-        {
           path: 'month',
           component: () => import('@/views/MonthView.vue'),
         },

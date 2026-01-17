@@ -22,7 +22,7 @@
 
 <script setup lang="ts">
 import { useRoute } from 'vue-router'
-import { Calendar, CalendarDays, CalendarRange, Sun } from 'lucide-vue-next'
+import { CalendarDays, CalendarRange, Sun } from 'lucide-vue-next'
 import { useViewStateStore } from '@/stores/useViewStateStore'
 import type { CalendarViewMode } from '@/models/view'
 
@@ -30,7 +30,6 @@ const route = useRoute()
 const viewStateStore = useViewStateStore()
 
 const tabs = [
-  { label: '年', path: '/year', icon: Calendar, viewMode: 'year' as CalendarViewMode },
   { label: '月', path: '/month', icon: CalendarDays, viewMode: 'month' as CalendarViewMode },
   { label: '周', path: '/week', icon: CalendarRange, viewMode: 'week' as CalendarViewMode },
   { label: '今日', path: '/day', icon: Sun, viewMode: 'day' as CalendarViewMode },
