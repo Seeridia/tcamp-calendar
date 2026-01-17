@@ -42,6 +42,10 @@ const router = createRouter({
           component: () => import('@/views/settings/ManageAccountsView.vue'),
         },
         {
+          path: 'about',
+          component: () => import('@/views/AboutView.vue'),
+        },
+        {
           path: 'event/new',
           component: () => import('@/views/EventFormView.vue'),
         },
