@@ -18,6 +18,8 @@ export const useAccountStore = defineStore(
         name: '我的日历',
         color: '#3b82f6',
         isVisible: true,
+        type: 'local',
+        status: 'idle',
       },
     ])
 
@@ -27,12 +29,22 @@ export const useAccountStore = defineStore(
     )
 
     /** 添加日历 */
-    function addCalendar(name: string, color: string) {
+    function addCalendar(payload: {
+      name: string
+      color: string
+      type: CalendarAccount['type']
+      url?: string
+      refreshMinutes?: number
+    }) {
       calendars.value.push({
         id: uuidv4(),
-        name,
-        color,
+        name: payload.name,
+        color: payload.color,
         isVisible: true,
+        type: payload.type,
+        url: payload.url,
+        refreshMinutes: payload.refreshMinutes,
+        status: 'idle',
       })
     }
 
@@ -58,6 +70,14 @@ export const useAccountStore = defineStore(
       }
     }
 
+    function getCalendarById(id: string) {
+      return calendars.value.find((c) => c.id === id)
+    }
+
+    function getDefaultLocalCalendarId() {
+      return calendars.value.find((c) => c.type === 'local')?.id || DEFAULT_CALENDAR_ID
+    }
+
     return {
       calendars,
       visibleCalendarIds,
@@ -65,6 +85,8 @@ export const useAccountStore = defineStore(
       updateCalendar,
       deleteCalendar,
       toggleCalendarVisibility,
+      getCalendarById,
+      getDefaultLocalCalendarId,
     }
   },
   {

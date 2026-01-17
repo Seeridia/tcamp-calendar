@@ -150,7 +150,7 @@ const presetColors = [
   '#6b7280', // 灰色
 ]
 
-const availableCalendars = computed(() => accountStore.calendars)
+const availableCalendars = computed(() => accountStore.calendars.filter((c) => c.type === 'local'))
 
 const startDateTime = computed(() => {
   if (!form.startDate) return null
@@ -189,7 +189,7 @@ function resetForm() {
   form.endDate = now.add(1, 'hour').format('YYYY-MM-DD')
   form.endTime = now.add(1, 'hour').format('HH:mm')
   form.allDay = false
-  form.calendarId = accountStore.calendars[0]?.id || ''
+  form.calendarId = accountStore.getDefaultLocalCalendarId()
   form.location = ''
   form.description = ''
   form.color = '#3b82f6'
@@ -200,6 +200,12 @@ function loadEvent() {
   if (eventId) {
     const event = eventStore.events.find((e) => e.id === eventId)
     if (event) {
+      const calendar = accountStore.getCalendarById(event.calendarId)
+      if (calendar?.type === 'subscription') {
+        alert('订阅日历事件不允许编辑')
+        router.back()
+        return
+      }
       form.title = event.title
       form.startDate = dayjs(event.start).format('YYYY-MM-DD')
       form.startTime = dayjs(event.start).format('HH:mm')

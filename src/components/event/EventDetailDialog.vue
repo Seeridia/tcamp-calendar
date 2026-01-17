@@ -30,16 +30,22 @@
           <div class="space-y-4">
             <div class="flex items-center gap-3 text-gray-600 dark:text-gray-400">
               <Clock :size="18" />
-              <span class="text-sm">{{ formatTime(event?.start) }} - {{ formatTime(event?.end) }}</span>
+              <span class="text-sm"
+                >{{ formatTime(event?.start) }} - {{ formatTime(event?.end) }}</span
+              >
             </div>
 
-            <div v-if="event?.description" class="text-sm text-gray-500 dark:text-gray-500 leading-relaxed">
+            <div
+              v-if="event?.description"
+              class="text-sm text-gray-500 dark:text-gray-500 leading-relaxed"
+            >
               {{ event.description }}
             </div>
           </div>
 
           <div class="mt-8 flex gap-3">
             <button
+              v-if="canEdit"
               class="flex-1 py-3 px-4 bg-gray-100 dark:bg-neutral-700 text-gray-700 dark:text-gray-200 font-medium rounded-xl hover:bg-gray-200 dark:hover:bg-neutral-600 transition-colors"
               @click="onEdit"
             >
@@ -61,9 +67,11 @@
 <script setup lang="ts">
 import { Calendar, Clock, X } from 'lucide-vue-next'
 import type { CalendarEvent } from '@/models'
+import { useAccountStore } from '@/stores/useAccountStore'
 import dayjs from 'dayjs'
+import { computed } from 'vue'
 
-defineProps<{
+const props = defineProps<{
   modelValue: boolean
   event: CalendarEvent | null
 }>()
@@ -78,6 +86,13 @@ function onEdit() {
   emit('edit')
   close()
 }
+
+const accountStore = useAccountStore()
+const canEdit = computed(() => {
+  if (!props.event) return false
+  const calendar = accountStore.getCalendarById(props.event.calendarId)
+  return calendar?.type !== 'subscription'
+})
 
 function formatTime(date: Date | undefined) {
   if (!date) return ''

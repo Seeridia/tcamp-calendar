@@ -18,10 +18,38 @@
 
           <div class="flex flex-col min-w-0">
             <span class="font-medium truncate">{{ cal.name }}</span>
+            <span class="text-xs text-gray-500 truncate">
+              {{ cal.type === 'subscription' ? '订阅日历' : '本地日历' }}
+              <span v-if="cal.type === 'subscription' && cal.url"> · {{ cal.url }}</span>
+            </span>
+            <span
+              v-if="cal.type === 'subscription' && cal.lastSyncAt"
+              class="text-xs text-gray-400"
+            >
+              上次同步：{{ formatSyncTime(cal.lastSyncAt) }}
+            </span>
+            <span
+              v-if="cal.type === 'subscription' && cal.status === 'error'"
+              class="text-xs text-red-500"
+            >
+              同步失败：{{ cal.error || '未知错误' }}
+            </span>
           </div>
         </div>
 
         <div class="flex items-center gap-3 ml-4">
+          <button
+            v-if="cal.type === 'subscription'"
+            class="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-neutral-800 transition-colors"
+            :disabled="cal.status === 'syncing'"
+            :title="cal.status === 'syncing' ? '同步中...' : '手动同步'"
+            @click.stop="handleRefresh(cal.id)"
+          >
+            <RefreshCw
+              class="w-5 h-5 text-gray-500"
+              :class="{ 'animate-spin': cal.status === 'syncing' }"
+            />
+          </button>
           <!-- Visibility Toggle -->
           <button
             class="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-neutral-800 transition-colors"
@@ -64,7 +92,34 @@
 
           <div class="space-y-1">
             <label class="text-sm text-gray-500">名称</label>
-            <FormInput v-model="form.name" placeholder="例如：工作" />
+            <FormInput v-model="nameInput" placeholder="例如：工作" />
+          </div>
+
+          <div class="space-y-1">
+            <label class="text-sm text-gray-500">类型</label>
+            <div class="flex gap-3">
+              <button
+                class="flex-1 py-2 rounded-xl border text-sm"
+                :class="form.type === 'local' ? 'border-blue-500 text-blue-600' : 'border-gray-200'"
+                @click="form.type = 'local'"
+              >
+                本地日历
+              </button>
+              <button
+                class="flex-1 py-2 rounded-xl border text-sm"
+                :class="
+                  form.type === 'subscription' ? 'border-blue-500 text-blue-600' : 'border-gray-200'
+                "
+                @click="form.type = 'subscription'"
+              >
+                订阅日历
+              </button>
+            </div>
+          </div>
+
+          <div v-if="form.type === 'subscription'" class="space-y-1">
+            <label class="text-sm text-gray-500">订阅 URL</label>
+            <FormInput v-model="urlInput" placeholder="https://example.com/calendar.ics" />
           </div>
 
           <div class="space-y-1">
@@ -101,7 +156,7 @@
             </button>
             <button
               class="flex-1 py-2.5 rounded-xl bg-blue-500 text-white font-medium disabled:opacity-50"
-              :disabled="!form.name"
+              :disabled="!form.name || (form.type === 'subscription' && !form.url)"
               @click="handleSave"
             >
               保存
@@ -114,14 +169,16 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive } from 'vue'
+import { ref, reactive, computed } from 'vue'
 import { useAccountStore } from '@/stores/useAccountStore'
+import { useEventStore } from '@/stores/useEventStore'
 import type { CalendarAccount } from '@/models'
-import { Plus, MoreVertical, Eye } from 'lucide-vue-next'
+import { Plus, MoreVertical, Eye, RefreshCw } from 'lucide-vue-next'
 import PrimaryButton from '@/components/ui/PrimaryButton.vue'
 import FormInput from '@/components/form/FormInput.vue'
 
 const accountStore = useAccountStore()
+const eventStore = useEventStore()
 
 const showModal = ref(false)
 const isEditing = ref(false)
@@ -130,6 +187,22 @@ const editingId = ref<string | null>(null)
 const form = reactive({
   name: '',
   color: '#3b82f6',
+  type: 'local' as CalendarAccount['type'],
+  url: '',
+})
+
+const nameInput = computed({
+  get: () => (typeof form.name === 'string' ? form.name : ''),
+  set: (value: string | number) => {
+    form.name = String(value)
+  },
+})
+
+const urlInput = computed({
+  get: () => (typeof form.url === 'string' ? form.url : ''),
+  set: (value: string | number) => {
+    form.url = String(value)
+  },
 })
 
 const presetColors = [
@@ -154,6 +227,8 @@ function openAddModal() {
   editingId.value = null
   form.name = ''
   form.color = presetColors[0] || '#3b82f6'
+  form.type = 'local'
+  form.url = ''
   showModal.value = true
 }
 
@@ -163,6 +238,11 @@ function openEditModal(cal: CalendarAccount) {
   editingId.value = cal.id
   form.name = cal.name
   form.color = cal.color
+  form.type = cal.type || 'local'
+  form.url = cal.url || ''
+  if (typeof form.name !== 'string') {
+    form.name = ''
+  }
   showModal.value = true
 }
 
@@ -173,14 +253,22 @@ function closeModal() {
 /** 保存日历设置 */
 function handleSave() {
   if (!form.name) return
+  if (form.type === 'subscription' && !form.url) return
 
   if (isEditing.value && editingId.value) {
     accountStore.updateCalendar(editingId.value, {
       name: form.name,
       color: form.color,
+      type: form.type,
+      url: form.type === 'subscription' ? form.url : undefined,
     })
   } else {
-    accountStore.addCalendar(form.name, form.color)
+    accountStore.addCalendar({
+      name: form.name,
+      color: form.color,
+      type: form.type,
+      url: form.type === 'subscription' ? form.url : undefined,
+    })
   }
   closeModal()
 }
@@ -190,6 +278,21 @@ function handleDelete() {
   if (editingId.value) {
     accountStore.deleteCalendar(editingId.value)
     closeModal()
+  }
+}
+
+async function handleRefresh(id: string) {
+  const count = await eventStore.syncSubscription(id)
+  if (count > 0) {
+    alert(`成功同步 ${count} 个事件`)
+  }
+}
+
+function formatSyncTime(value: string) {
+  try {
+    return new Date(value).toLocaleString()
+  } catch {
+    return value
   }
 }
 </script>

@@ -69,7 +69,11 @@ export const useEventStore = defineStore(
         newEvent.id = uuidv4()
       }
       if (!newEvent.calendarId) {
-        newEvent.calendarId = accountStore.calendars[0]?.id || DEFAULT_CALENDAR_ID
+        newEvent.calendarId = accountStore.getDefaultLocalCalendarId()
+      }
+      const targetCalendar = accountStore.getCalendarById(newEvent.calendarId)
+      if (targetCalendar?.type === 'subscription') {
+        newEvent.calendarId = accountStore.getDefaultLocalCalendarId()
       }
       events.value.push(newEvent)
     }
@@ -78,12 +82,17 @@ export const useEventStore = defineStore(
     function updateEvent(id: string, updated: Partial<CalendarEvent>) {
       const idx = events.value.findIndex((e) => e.id === id)
       if (idx !== -1) {
+        const targetCalendar = accountStore.getCalendarById(events.value[idx].calendarId)
+        if (targetCalendar?.type === 'subscription') return
         events.value[idx] = { ...events.value[idx], ...updated } as CalendarEvent
       }
     }
 
     /** 删除事件 */
     function deleteEvent(id: string) {
+      const target = events.value.find((e) => e.id === id)
+      const targetCalendar = target ? accountStore.getCalendarById(target.calendarId) : undefined
+      if (targetCalendar?.type === 'subscription') return
       events.value = events.value.filter((e) => e.id !== id)
     }
 
@@ -118,7 +127,7 @@ export const useEventStore = defineStore(
     /** 导入 iCal 事件 */
     function importEvents(icalData: string, targetCalendarId?: string) {
       const newEvents = parseICS(icalData)
-      const calId = targetCalendarId || accountStore.calendars[0]?.id || DEFAULT_CALENDAR_ID
+      const calId = targetCalendarId || accountStore.getDefaultLocalCalendarId()
 
       if (newEvents.length > 0) {
         newEvents.forEach((e) => {
@@ -144,6 +153,70 @@ export const useEventStore = defineStore(
       events.value = events.value.filter((e) => e.calendarId !== calendarId)
     }
 
+    function replaceEventsByCalendarId(calendarId: string, newEvents: CalendarEvent[]) {
+      events.value = events.value.filter((e) => e.calendarId !== calendarId)
+      events.value.push(...newEvents)
+    }
+
+    async function syncSubscription(calendarId: string) {
+      const calendar = accountStore.getCalendarById(calendarId)
+      if (!calendar || calendar.type !== 'subscription' || !calendar.url) return 0
+
+      accountStore.updateCalendar(calendarId, { status: 'syncing', error: undefined })
+
+      try {
+        const headers: Record<string, string> = {}
+        if (calendar.etag) headers['If-None-Match'] = calendar.etag
+        if (calendar.lastModified) headers['If-Modified-Since'] = calendar.lastModified
+
+        const requestUrl = import.meta.env.DEV
+          ? `/__ics_proxy?url=${encodeURIComponent(calendar.url)}`
+          : calendar.url
+        const response = await fetch(requestUrl, { headers })
+
+        if (response.status === 304) {
+          accountStore.updateCalendar(calendarId, {
+            status: 'idle',
+            lastSyncAt: new Date().toISOString(),
+          })
+          return 0
+        }
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`)
+        }
+
+        const text = await response.text()
+        const parsed = parseICS(text)
+        const normalized = parsed.map((event) => {
+          const externalId = event.externalId || event.id
+          const safeExternalId = externalId || uuidv4()
+          return {
+            ...event,
+            id: `${calendarId}::${safeExternalId}`,
+            externalId: externalId || safeExternalId,
+            calendarId,
+            color: calendar.color,
+          }
+        })
+
+        replaceEventsByCalendarId(calendarId, normalized)
+
+        accountStore.updateCalendar(calendarId, {
+          status: 'idle',
+          lastSyncAt: new Date().toISOString(),
+          etag: response.headers.get('etag') || calendar.etag,
+          lastModified: response.headers.get('last-modified') || calendar.lastModified,
+        })
+
+        return normalized.length
+      } catch (error) {
+        const message = error instanceof Error ? error.message : '未知错误'
+        accountStore.updateCalendar(calendarId, { status: 'error', error: message })
+        return 0
+      }
+    }
+
     return {
       events,
       eventsForToday,
@@ -155,6 +228,8 @@ export const useEventStore = defineStore(
       importEvents,
       exportEvents,
       clearEventsByCalendarId,
+      replaceEventsByCalendarId,
+      syncSubscription,
     }
   },
   {

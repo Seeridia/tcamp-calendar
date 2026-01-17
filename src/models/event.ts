@@ -1,6 +1,7 @@
 export interface CalendarEvent {
   id: string // 唯一标识
   calendarId: string // 所属日历ID
+  externalId?: string // 订阅源唯一标识（如 ICS UID）
   title: string // 事件标题
   description?: string // 描述
   start: Date // 开始时间
