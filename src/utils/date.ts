@@ -5,16 +5,37 @@ import { Lunar } from 'lunar-javascript'
 
 dayjs.extend(isToday)
 dayjs.extend(weekday)
-dayjs.locale('zh-cn')
+
+type SupportedLanguage = 'zh-CN' | 'en'
+
+function normalizeLanguage(lang?: string): SupportedLanguage {
+  return lang === 'en' ? 'en' : 'zh-CN'
+}
 
 /**
  * 获取星期表头
  * @param startDayOfWeek 每周起始日 (0: 周日, 1: 周一)
+ * @param language 语言代码
  */
-export function getWeekDays(startDayOfWeek: number = 1) {
-  const days = ['日', '一', '二', '三', '四', '五', '六']
+export function getWeekDays(startDayOfWeek: number = 1, language?: string) {
+  const lang = normalizeLanguage(language)
+  const days =
+    lang === 'en'
+      ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+      : ['日', '一', '二', '三', '四', '五', '六']
   if (startDayOfWeek === 0) return days
   return [...days.slice(1), days[0]]
+}
+
+/**
+ * 获取完整星期名称
+ * @param language 语言代码
+ */
+export function getWeekDayNames(language?: string) {
+  const lang = normalizeLanguage(language)
+  return lang === 'en'
+    ? ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+    : ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
 }
 
 /**

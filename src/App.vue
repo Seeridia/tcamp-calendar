@@ -2,9 +2,12 @@
 import '@/assets/style/index.css'
 import { RouterView } from 'vue-router'
 import { useTheme } from '@/composables/useTheme'
+import { useLanguage } from '@/composables/useLanguage'
 
 const { initTheme } = useTheme()
 initTheme()
+const { initLanguage } = useLanguage()
+initLanguage()
 </script>
 
 <template>

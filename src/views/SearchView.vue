@@ -24,8 +24,13 @@
       />
     </div>
 
-    <div v-else-if="searchQuery" class="flex flex-col items-center justify-center py-20 text-gray-400">
-      <div class="w-16 h-16 mb-4 rounded-full bg-gray-50 dark:bg-neutral-800/50 flex items-center justify-center">
+    <div
+      v-else-if="searchQuery"
+      class="flex flex-col items-center justify-center py-20 text-gray-400"
+    >
+      <div
+        class="w-16 h-16 mb-4 rounded-full bg-gray-50 dark:bg-neutral-800/50 flex items-center justify-center"
+      >
         <SearchX :size="32" />
       </div>
       <p>未找到匹配的日程</p>
@@ -35,11 +40,7 @@
       <p>输入关键词搜索日程</p>
     </div>
 
-    <EventDetailDialog
-      v-model="showDetail"
-      :event="selectedEvent"
-      @edit="handleEditEvent"
-    />
+    <EventDetailDialog v-model="showDetail" :event="selectedEvent" @edit="handleEditEvent" />
   </div>
 </template>
 
@@ -50,11 +51,13 @@ import { Search, SearchX } from 'lucide-vue-next'
 import EventCard from '@/components/event/EventCard.vue'
 import EventDetailDialog from '@/components/event/EventDetailDialog.vue'
 import type { CalendarEvent } from '@/models'
+import { useRouter } from 'vue-router'
 
 const eventStore = useEventStore()
 const searchQuery = ref('')
 const showDetail = ref(false)
 const selectedEvent = ref<CalendarEvent | null>(null)
+const router = useRouter()
 
 const filteredEvents = computed(() => {
   if (!searchQuery.value.trim()) return []
@@ -73,7 +76,7 @@ function handleEventClick(event: CalendarEvent) {
 
 function handleEditEvent() {
   if (selectedEvent.value) {
-    console.log('Editing event:', selectedEvent.value.id)
+    router.push(`/event/${selectedEvent.value.id}/edit`)
   }
 }
 </script>

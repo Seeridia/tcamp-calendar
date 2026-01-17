@@ -1,23 +1,8 @@
 <template>
   <div
     ref="swipeTarget"
-    class="flex-1 flex flex-col min-h-0 bg-white dark:bg-neutral-900 transition-all duration-300 ease-in-out"
+    class="flex-1 flex flex-col min-h-0 transition-all duration-300 ease-in-out"
   >
-    <!-- Top Bar -->
-    <div
-      class="px-4 py-3 flex justify-between items-center border-b border-gray-100 dark:border-neutral-800"
-    >
-      <h2 class="text-xl font-semibold text-gray-900 dark:text-gray-100">
-        {{ currentMonthStr }}
-      </h2>
-      <button
-        class="w-8 h-8 flex items-center justify-center text-blue-500 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-full transition-colors text-sm font-medium"
-        @click="backToToday"
-      >
-        今
-      </button>
-    </div>
-
     <!-- Week Header -->
     <div class="grid grid-cols-8 border-b border-gray-100 dark:border-neutral-800 z-10">
       <!-- Time Column Header (Empty) -->
@@ -53,7 +38,11 @@
         <div
           class="col-span-1 border-r border-gray-100 dark:border-neutral-800 sticky left-0 z-10 text-xs text-center text-gray-400 font-medium"
         >
-          <div v-for="hour in hours" :key="hour" class="h-[60px] -mt-2.5">
+          <div
+            v-for="hour in hours"
+            :key="hour"
+            class="h-[60px] flex items-start justify-center pt-1"
+          >
             {{ formatHour(hour) }}
           </div>
         </div>
@@ -101,6 +90,8 @@
         </div>
       </div>
     </div>
+
+    <EventDetailDialog v-model="showDetail" :event="selectedEvent" @edit="handleEditEvent" />
   </div>
 </template>
 
@@ -113,17 +104,22 @@ import dayjs from 'dayjs'
 import isToday from 'dayjs/plugin/isToday'
 import weekday from 'dayjs/plugin/weekday'
 import type { CalendarEvent } from '@/models'
+import EventDetailDialog from '@/components/event/EventDetailDialog.vue'
+import { getWeekDayNames } from '@/utils/date'
 
 import { useSwipe } from '@vueuse/core'
+import { useRouter } from 'vue-router'
 
 dayjs.extend(isToday)
 dayjs.extend(weekday)
-dayjs.locale('zh-cn')
 
 const eventStore = useEventStore()
 const viewStateStore = useViewStateStore()
 const settingsStore = useUserSettingsStore()
+const router = useRouter()
 const currentDate = computed(() => viewStateStore.view.currentDate)
+const showDetail = ref(false)
+const selectedEvent = ref<CalendarEvent | null>(null)
 
 const swipeTarget = ref<HTMLElement | null>(null)
 useSwipe(swipeTarget, {
@@ -134,7 +130,6 @@ useSwipe(swipeTarget, {
   },
 })
 
-const currentMonthStr = computed(() => dayjs(currentDate.value).format('YYYY年 M月'))
 const hours = Array.from({ length: 24 }, (_, i) => i)
 
 /** 格式化小时显示 */
@@ -155,7 +150,7 @@ const weekDays = computed(() => {
   if (diff < 0) diff += 7
 
   const start = dayjs(currentDate.value).subtract(diff, 'day')
-  const dayNamesRaw = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
+  const dayNamesRaw = getWeekDayNames(settingsStore.settingConfig?.interface?.language)
 
   return Array.from({ length: 7 }, (_, i) => {
     const d = start.add(i, 'day')
@@ -170,10 +165,6 @@ const weekDays = computed(() => {
     }
   })
 })
-
-function backToToday() {
-  viewStateStore.setCurrentDate(new Date())
-}
 
 function handleDayClick(date: Date) {
   viewStateStore.setCurrentDate(date)
@@ -212,7 +203,8 @@ function getEventDuration(event: CalendarEvent) {
 }
 
 function handleEventClick(event: CalendarEvent) {
-  console.log('Event clicked:', event)
+  selectedEvent.value = event
+  showDetail.value = true
 }
 
 // 当前时刻指示器逻辑
@@ -243,9 +235,14 @@ onUnmounted(() => {
   if (timer) clearInterval(timer)
 })
 
-
 function changeWeek(delta: number) {
   const newDate = dayjs(currentDate.value).add(delta, 'week').toDate()
   viewStateStore.setCurrentDate(newDate)
+}
+
+function handleEditEvent() {
+  if (selectedEvent.value) {
+    router.push(`/event/${selectedEvent.value.id}/edit`)
+  }
 }
 </script>

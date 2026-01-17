@@ -64,32 +64,30 @@
     </div>
 
     <!-- 详情对话框 -->
-    <EventDetailDialog
-      v-model="showDetail"
-      :event="selectedEvent"
-      @edit="handleEditEvent"
-    />
+    <EventDetailDialog v-model="showDetail" :event="selectedEvent" @edit="handleEditEvent" />
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
 import dayjs from 'dayjs'
-import 'dayjs/locale/zh-cn'
 import { useEventStore } from '@/stores/useEventStore'
 import { useViewStateStore } from '@/stores/useViewStateStore'
+import { useUserSettingsStore } from '@/stores/userSettingsStore'
 import EventCard from '@/components/event/EventCard.vue'
 import EventDetailDialog from '@/components/event/EventDetailDialog.vue'
 import type { CalendarEvent } from '@/models'
 import { getLunarInfo } from '@/utils/date'
 import { ref } from 'vue'
-
+import { useRouter } from 'vue-router'
 
 import { useBingImage } from '@/composables/useBingImage'
 
 const { imageInfo, fetchImageUrl } = useBingImage()
 const eventStore = useEventStore()
 const viewStateStore = useViewStateStore()
+const settingsStore = useUserSettingsStore()
+const router = useRouter()
 
 const showDetail = ref(false)
 const selectedEvent = ref<CalendarEvent | null>(null)
@@ -104,19 +102,38 @@ function handleEventClick(event: CalendarEvent) {
 
 function handleEditEvent() {
   if (selectedEvent.value) {
-    console.log('Editing event:', selectedEvent.value.id)
+    router.push(`/event/${selectedEvent.value.id}/edit`)
   }
 }
 
 // 当前日期信息
-const now = dayjs()
-const currentYear = computed(() => now.format('YYYY'))
-const currentMonth = computed(() => now.format('MM'))
-const currentDay = computed(() => now.format('DD'))
-const weekDay = computed(() => now.format('dddd'))
+const currentYear = computed(() => {
+  const lang = settingsStore.settingConfig?.interface?.language
+  return dayjs()
+    .locale(lang === 'en' ? 'en' : 'zh-cn')
+    .format('YYYY')
+})
+const currentMonth = computed(() => {
+  const lang = settingsStore.settingConfig?.interface?.language
+  return dayjs()
+    .locale(lang === 'en' ? 'en' : 'zh-cn')
+    .format('MM')
+})
+const currentDay = computed(() => {
+  const lang = settingsStore.settingConfig?.interface?.language
+  return dayjs()
+    .locale(lang === 'en' ? 'en' : 'zh-cn')
+    .format('DD')
+})
+const weekDay = computed(() => {
+  const lang = settingsStore.settingConfig?.interface?.language
+  return dayjs()
+    .locale(lang === 'en' ? 'en' : 'zh-cn')
+    .format('dddd')
+})
 
 // 农历信息
-const lunar = computed(() => getLunarInfo(now.toDate()))
+const lunar = computed(() => getLunarInfo(dayjs().toDate()))
 const lunarYear = computed(() => `${lunar.value.monthInGanZhi}月 ${lunar.value.dayInGanZhi}日`)
 const lunarMonth = computed(() => lunar.value.monthInChinese + '月')
 const lunarDay = computed(() => lunar.value.dayInChinese)

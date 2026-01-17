@@ -111,11 +111,7 @@
     </div>
   </div>
 
-  <EventDetailDialog
-    v-model="showDetail"
-    :event="selectedEvent"
-    @edit="handleEditEvent"
-  />
+  <EventDetailDialog v-model="showDetail" :event="selectedEvent" @edit="handleEditEvent" />
 </template>
 
 <script setup lang="ts">
@@ -129,10 +125,12 @@ import EventDetailDialog from '@/components/event/EventDetailDialog.vue'
 import dayjs from 'dayjs'
 import { getWeekDays, generateMonthGrid, getLunarInfo } from '@/utils/date'
 import { useSwipe } from '@vueuse/core'
+import { useRouter } from 'vue-router'
 
 const eventStore = useEventStore()
 const viewStateStore = useViewStateStore()
 const settingsStore = useUserSettingsStore()
+const router = useRouter()
 
 const showDetail = ref(false)
 const selectedEvent = ref<CalendarEvent | null>(null)
@@ -151,7 +149,7 @@ const currentDate = computed(() => viewStateStore.view.currentDate)
 
 const weekDays = computed(() => {
   const startDaySetting = Number(settingsStore.settingConfig?.display?.startDayOfWeek ?? 1)
-  return getWeekDays(startDaySetting)
+  return getWeekDays(startDaySetting, settingsStore.settingConfig?.interface?.language)
 })
 
 const currentMonthStr = computed(() => {
@@ -187,12 +185,10 @@ function handleDayClick(date: Date) {
   viewStateStore.setCurrentDate(date)
 }
 
-
 function changeMonth(delta: number) {
   const newDate = dayjs(currentDate.value).add(delta, 'month').toDate()
   viewStateStore.setCurrentDate(newDate)
 }
-
 
 function backToToday() {
   viewStateStore.setCurrentDate(new Date())
@@ -206,7 +202,7 @@ function handleEventClick(event: CalendarEvent) {
 function handleEditEvent() {
   if (selectedEvent.value) {
     // 导航到编辑页面
-    console.log('Editing event:', selectedEvent.value.id)
+    router.push(`/event/${selectedEvent.value.id}/edit`)
   }
 }
 </script>
