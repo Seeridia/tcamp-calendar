@@ -64,7 +64,7 @@
           <!-- Events -->
           <!-- TODO: Render Events Here -->
           <div
-            v-for="event in getEventsForDay(day.date)"
+            v-for="event in eventsByDate[day.dateStr] || []"
             :key="event.id"
             class="absolute w-[95%] left-[2.5%] rounded-md px-1 py-0.5 text-xs border-l-2 overflow-hidden cursor-pointer hover:brightness-95 transition-all"
             :style="getEventStyle(event)"
@@ -166,14 +166,16 @@ const weekDays = computed(() => {
   })
 })
 
+const eventsByDate = computed<Record<string, CalendarEvent[]>>(() => {
+  const index: Record<string, CalendarEvent[]> = {}
+  weekDays.value.forEach((day) => {
+    index[day.dateStr] = eventStore.getEventsByDate(day.date)
+  })
+  return index
+})
+
 function handleDayClick(date: Date) {
   viewStateStore.setCurrentDate(date)
-}
-
-function getEventsForDay(date: Date) {
-  const start = dayjs(date).startOf('day').toDate()
-  const end = dayjs(date).endOf('day').toDate()
-  return eventStore.getEventsBetween(start, end)
 }
 
 /** 获取事件样式 */
