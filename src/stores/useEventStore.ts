@@ -82,9 +82,11 @@ export const useEventStore = defineStore(
     function updateEvent(id: string, updated: Partial<CalendarEvent>) {
       const idx = events.value.findIndex((e) => e.id === id)
       if (idx !== -1) {
-        const targetCalendar = accountStore.getCalendarById(events.value[idx].calendarId)
+        const existingEvent = events.value[idx]
+        if (!existingEvent) return
+        const targetCalendar = accountStore.getCalendarById(existingEvent.calendarId)
         if (targetCalendar?.type === 'subscription') return
-        events.value[idx] = { ...events.value[idx], ...updated } as CalendarEvent
+        events.value[idx] = { ...existingEvent, ...updated } as CalendarEvent
       }
     }
 

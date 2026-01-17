@@ -23,7 +23,13 @@ export function parseICS(icalData: string): CalendarEvent[] {
 
       if (!endDate) {
         const duration = event.duration
-        endDate = duration ? event.startDate.clone().addDuration(duration).toJSDate() : startDate
+        if (duration) {
+          const endTime = event.startDate.clone()
+          endTime.addDuration(duration)
+          endDate = endTime.toJSDate()
+        } else {
+          endDate = startDate
+        }
       }
 
       if (isAllDay && dayjs(endDate).isSame(startDate, 'day')) {
