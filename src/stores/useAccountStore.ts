@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { v4 as uuidv4 } from 'uuid'
 import type { CalendarAccount } from '@/models'
+import { useEventStore } from './useEventStore'
 
 /** 默认日历 ID */
 export const DEFAULT_CALENDAR_ID = 'default-calendar'
@@ -46,6 +47,7 @@ export const useAccountStore = defineStore(
     /** 删除日历 */
     function deleteCalendar(id: string) {
       calendars.value = calendars.value.filter((c) => c.id !== id)
+      useEventStore().clearEventsByCalendarId(id)
     }
 
     /** 切换日历显示状态 */
