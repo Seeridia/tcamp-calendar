@@ -13,7 +13,10 @@
         v-for="day in weekDays"
         :key="day.dateStr"
         class="col-span-1 py-2 flex flex-col items-center justify-center gap-1 cursor-pointer"
-        :class="{ 'bg-blue-50/30 dark:bg-blue-900/10': day.isToday }"
+        :class="{
+          'bg-blue-50/30 dark:bg-blue-900/10': day.isToday,
+          'bg-blue-100/60 dark:bg-blue-900/20': day.isSelected && !day.isToday,
+        }"
         @click="handleDayClick(day.date)"
       >
         <span class="text-xs text-gray-500 font-medium">{{ day.dayName }}</span>
@@ -52,6 +55,7 @@
           v-for="day in weekDays"
           :key="day.dateStr"
           class="col-span-1 border-r border-gray-100 dark:border-neutral-800 relative group"
+          :class="{ 'bg-blue-50/40 dark:bg-blue-900/10': day.isSelected }"
         >
           <!-- Hour Guidelines -->
           <div

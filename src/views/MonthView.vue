@@ -43,7 +43,8 @@
       <div
         class="absolute top-0 w-11 h-14 rounded-xl transition-all duration-200"
         :class="{
-          'bg-blue-500 dark:bg-blue-500': day.isSelected,
+          'bg-blue-500 dark:bg-blue-500 shadow-lg shadow-blue-200/60 ring-2 ring-blue-300/60 dark:ring-blue-700/40':
+            day.isSelected,
           'border border-gray-200 dark:border-gray-700': !day.isSelected && day.isToday,
         }"
       ></div>

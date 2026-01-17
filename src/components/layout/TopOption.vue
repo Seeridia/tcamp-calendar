@@ -7,6 +7,15 @@
       {{ currentTitle }}
     </h1>
     <div class="text-lg font-medium text-gray-800 dark:text-gray-100 select-none">
+      <!-- 回到今天 -->
+      <button
+        v-if="showTodayButton"
+        class="px-2 py-1 text-sm rounded-lg border border-gray-200 text-gray-700 hover:bg-gray-100 dark:border-neutral-700 dark:text-gray-100 dark:hover:bg-neutral-800 transition mr-1"
+        @click="backToToday"
+      >
+        今日
+      </button>
+
       <!-- 添加按钮 -->
       <button
         class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-neutral-800 transition"
@@ -90,6 +99,14 @@ const openAddModal = () => {
 const currentTitle = computed(() =>
   viewStateStore.setShowDate(viewStateStore.view.currentDate, viewStateStore.view.viewMode),
 )
+
+const showTodayButton = computed(() => {
+  return viewStateStore.view.viewMode === 'week' || viewStateStore.view.viewMode === 'month'
+})
+
+function backToToday() {
+  viewStateStore.setCurrentDate(new Date())
+}
 
 // 计算菜单弹窗的位置
 const menuPosition = computed(() => {
