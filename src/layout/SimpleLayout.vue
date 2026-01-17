@@ -1,7 +1,14 @@
 <template>
   <div class="flex flex-col min-h-screen bg-gray-100 dark:bg-black transition-colors">
     <!-- 返回按钮 -->
-    <div class="p-4 flex items-center h-16 mb-2">
+    <div
+      class="p-4 flex items-center h-16 mb-2"
+      style="
+        padding-top: calc(1rem + var(--safe-top));
+        padding-left: calc(1rem + var(--safe-left));
+        padding-right: calc(1rem + var(--safe-right));
+      "
+    >
       <button
         class="flex items-center text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 transition-colors"
         @click="$router.back()"
@@ -18,7 +25,14 @@
     </div>
 
     <!-- 主体内容 -->
-    <main class="flex-1 overflow-y-auto ml-4 mr-4">
+    <main
+      class="flex-1 overflow-y-auto"
+      style="
+        padding-left: calc(1rem + var(--safe-left));
+        padding-right: calc(1rem + var(--safe-right));
+        padding-bottom: calc(1rem + var(--safe-bottom));
+      "
+    >
       <RouterView />
     </main>
   </div>

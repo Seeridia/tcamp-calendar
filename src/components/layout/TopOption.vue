@@ -1,6 +1,11 @@
 <template>
   <header
     class="flex items-center justify-between px-5 py-2 bg-gray-100/50 dark:bg-black/80 backdrop-blur-md sticky top-0 z-50"
+    style="
+      padding-top: calc(0.5rem + var(--safe-top));
+      padding-left: calc(1.25rem + var(--safe-left));
+      padding-right: calc(1.25rem + var(--safe-right));
+    "
   >
     <!-- 当前视图日期 -->
     <h1 class="text-lg font-medium text-gray-800 dark:text-gray-100 select-none">

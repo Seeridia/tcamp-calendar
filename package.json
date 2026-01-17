@@ -14,9 +14,15 @@
     "type-check": "vue-tsc --build",
     "lint": "eslint . --fix",
     "format": "prettier --write .",
-    "prepare": "husky install"
+    "prepare": "husky install",
+    "cap:add:android": "cap add android",
+    "cap:sync": "cap sync"
   },
   "dependencies": {
+    "@capacitor/android": "^8.0.1",
+    "@capacitor/app": "^8.0.0",
+    "@capacitor/cli": "^8.0.1",
+    "@capacitor/core": "^8.0.1",
     "@tailwindcss/vite": "^4.1.14",
     "@vueuse/core": "^14.1.0",
     "dayjs": "^1.11.18",

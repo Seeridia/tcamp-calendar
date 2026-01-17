@@ -28,3 +28,11 @@ coverage
 *.sw?
 
 *.tsbuildinfo
+
+# Capacitor/Android
+android/.gradle
+android/.idea
+android/app/build
+android/capacitor-cordova-android-plugins/build
+android/local.properties
+android/*.iml

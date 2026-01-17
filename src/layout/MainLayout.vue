@@ -4,7 +4,14 @@
     <TopOption />
 
     <!-- 主体内容 -->
-    <main class="flex-1 overflow-y-auto m-4 mt-2">
+    <main
+      class="flex-1 overflow-y-auto m-4 mt-2"
+      style="
+        padding-bottom: var(--safe-bottom);
+        padding-left: var(--safe-left);
+        padding-right: var(--safe-right);
+      "
+    >
       <RouterView />
     </main>
 
