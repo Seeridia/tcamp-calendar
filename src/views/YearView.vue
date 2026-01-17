@@ -35,10 +35,7 @@
     </div>
 
     <!-- Continuous Month List -->
-    <div
-      ref="scrollContainer"
-      class="flex-1 overflow-y-auto px-6 pb-20 scroll-smooth"
-    >
+    <div ref="scrollContainer" class="flex-1 overflow-y-auto px-6 pb-20 scroll-smooth">
       <div class="max-w-7xl mx-auto">
         <div
           class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-8 gap-y-12 py-8"
@@ -61,14 +58,14 @@
 <script setup lang="ts">
 import { computed, ref, onMounted, nextTick, onUnmounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { useEventStore } from '@/stores/useEventStore'
 import { useViewStateStore } from '@/stores/useViewStateStore'
+import { useMonthGrid } from '@/composables/useMonthGrid'
 import { ChevronLeft, ChevronRight } from 'lucide-vue-next'
 import dayjs from 'dayjs'
 import YearViewMonth from './year/YearViewMonth.vue'
 
-const eventStore = useEventStore()
 const viewStateStore = useViewStateStore()
+const { generateMonthGrid } = useMonthGrid()
 const router = useRouter()
 const scrollContainer = ref<HTMLElement | null>(null)
 
@@ -116,53 +113,9 @@ watch(
 )
 
 // 生成月份列表
+// 生成月份列表
 const months = computed(() => {
-  const centerDate = dayjs(viewStateStore.view.currentDate)
-  // 为了无限滚动的丝滑感，生成较大范围，但通过索引优化
-  const rangeYears = 3
-  const start = centerDate.subtract(rangeYears, 'year').startOf('year')
-  const totalMonths = (rangeYears * 2 + 1) * 12
-
-  const result = []
-
-  for (let i = 0; i < totalMonths; i++) {
-    const monthStart = start.add(i, 'month')
-    const year = monthStart.year()
-    const m = monthStart.month()
-
-    let startDay: number = monthStart.day()
-    if (startDay === 0) startDay = 7
-    const padStart = startDay - 1
-
-    const days = []
-    for (let p = 0; p < padStart; p++) {
-      days.push({ dateStr: `pad-${year}-${m}-${p}`, dayNum: null, date: null })
-    }
-
-    const daysInMonth = monthStart.daysInMonth()
-    for (let d = 1; d <= daysInMonth; d++) {
-      const date = monthStart.date(d)
-      const hasEvents = eventStore.getEventsByDate(date.toDate()).length > 0
-
-      days.push({
-        dateStr: date.format('YYYY-MM-DD'),
-        dayNum: d,
-        date: date.toDate(),
-        isToday: date.isToday(),
-        hasEvents,
-      })
-    }
-
-    result.push({
-      id: `${year}-${m}`,
-      date: monthStart.toDate(),
-      year: year,
-      monthIndex: m,
-      name: monthStart.format('M月'),
-      days,
-    })
-  }
-  return result
+  return generateMonthGrid(viewStateStore.view.currentDate, 3)
 })
 
 function changeYear(delta: number) {
