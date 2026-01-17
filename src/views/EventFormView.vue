@@ -23,6 +23,7 @@
           <label class="text-sm font-medium text-gray-700 dark:text-gray-300">结束</label>
           <FormInput v-model="form.endDate" type="date" />
           <FormInput v-if="!form.allDay" v-model="form.endTime" type="time" />
+          <p v-if="timeRangeError" class="text-xs text-red-500">{{ timeRangeError }}</p>
         </div>
       </div>
 
@@ -151,8 +152,32 @@ const presetColors = [
 
 const availableCalendars = computed(() => accountStore.calendars)
 
+const startDateTime = computed(() => {
+  if (!form.startDate) return null
+  return form.allDay
+    ? dayjs(form.startDate).startOf('day')
+    : dayjs(`${form.startDate} ${form.startTime || '00:00'}`)
+})
+
+const endDateTime = computed(() => {
+  if (!form.endDate) return null
+  return form.allDay
+    ? dayjs(form.endDate).endOf('day')
+    : dayjs(`${form.endDate} ${form.endTime || '00:00'}`)
+})
+
+const timeRangeError = computed(() => {
+  if (!startDateTime.value || !endDateTime.value) return ''
+  if (endDateTime.value.isBefore(startDateTime.value)) {
+    return '结束时间不能早于开始时间'
+  }
+  return ''
+})
+
 const canSave = computed(() => {
-  return form.title.trim() && form.startDate && form.endDate && form.calendarId
+  return (
+    form.title.trim() && form.startDate && form.endDate && form.calendarId && !timeRangeError.value
+  )
 })
 
 /** 重置表单 */
