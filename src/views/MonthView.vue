@@ -93,7 +93,7 @@
       class="absolute top-2 left-1/2 -translate-x-1/2 w-8 h-1 bg-gray-200 dark:bg-gray-700 rounded-full"
     ></div>
 
-    <div class="flex-1 overflow-y-auto p-4 pt-6">
+    <div ref="listContainer" class="flex-1 overflow-y-auto p-4 pt-6">
       <div v-if="selectedDateEvents.length > 0">
         <EventCard
           v-for="event in selectedDateEvents"
@@ -115,7 +115,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch, nextTick } from 'vue'
 import { useEventStore } from '@/stores/useEventStore'
 import { useViewStateStore } from '@/stores/useViewStateStore'
 import { useUserSettingsStore } from '@/stores/userSettingsStore'
@@ -134,6 +134,7 @@ const router = useRouter()
 
 const showDetail = ref(false)
 const selectedEvent = ref<CalendarEvent | null>(null)
+const listContainer = ref<HTMLElement | null>(null)
 
 const swipeTarget = ref<HTMLElement | null>(null)
 useSwipe(swipeTarget, {
@@ -159,6 +160,15 @@ const currentMonthStr = computed(() => {
 const selectedDateEvents = computed(() => {
   return eventStore.getEventsByDate(currentDate.value)
 })
+
+watch(
+  currentDate,
+  async () => {
+    await nextTick()
+    listContainer.value?.scrollTo({ top: 0, behavior: 'smooth' })
+  },
+  { immediate: true },
+)
 
 // 生成日历网格数据
 const calendarDays = computed(() => {
