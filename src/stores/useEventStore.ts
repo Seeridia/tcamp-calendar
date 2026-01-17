@@ -15,20 +15,30 @@ export const useEventStore = defineStore('event', () => {
   /** 事件列表 */
   const events = ref<CalendarEvent[]>([])
 
-  /** 今天的事件（已按可见日历过滤并排序） */
-  const eventsForToday = computed(() => {
-    const refDate = viewStateStore.view.currentDate ?? dayjs()
-    const startOfDay = dayjs(refDate).startOf('day').toDate()
-    const endOfDay = dayjs(refDate).endOf('day').toDate()
+  /** 事件索引，按日期(YYYY-MM-DD)分组 */
+  const eventsIndex = computed(() => {
+    const index: Record<string, CalendarEvent[]> = {}
+    events.value.forEach((event) => {
+      const start = dayjs(event.start).startOf('day')
+      const end = dayjs(event.end).startOf('day')
+      let current = start
 
-    return events.value
-      .filter((event) => {
-        if (event.calendarId && !accountStore.visibleCalendarIds.includes(event.calendarId)) {
-          return false
+      while (current.isBefore(end) || current.isSame(end, 'day')) {
+        const dateStr = current.format('YYYY-MM-DD')
+        if (!index[dateStr]) {
+          index[dateStr] = []
         }
-        return event.start <= endOfDay && event.end >= startOfDay
-      })
-      .sort((a, b) => a.start.getTime() - b.start.getTime())
+        index[dateStr].push(event)
+        current = current.add(1, 'day')
+      }
+    })
+    return index
+  })
+
+  /** 这里的 eventsForToday 依然保留，但可以考虑后续是否直接使用 getEventsByDate */
+  const eventsForToday = computed(() => {
+    const refDate = viewStateStore.view.currentDate ?? new Date()
+    return getEventsByDate(refDate)
   })
 
   /** 添加事件 */
@@ -55,22 +65,40 @@ export const useEventStore = defineStore('event', () => {
     events.value = events.value.filter((e) => e.id !== id)
   }
 
-  /** 获取特定日期的事件 */
-  function getEventsFromDate(date: Date): CalendarEvent[] {
-    return events.value.filter((event) => {
-      if (event.calendarId && !accountStore.visibleCalendarIds.includes(event.calendarId)) return false
-      return event.start <= date && event.end >= date
-    })
+  /** 根据日期获取事件（使用索引） */
+  function getEventsByDate(date: Date): CalendarEvent[] {
+    const dateStr = dayjs(date).format('YYYY-MM-DD')
+    const visibleEvents = eventsIndex.value[dateStr] || []
+    return visibleEvents
+      .filter((event) => {
+        if (event.calendarId && !accountStore.visibleCalendarIds.includes(event.calendarId)) {
+          return false
+        }
+        return true
+      })
+      .sort((a, b) => a.start.getTime() - b.start.getTime())
   }
 
   /** 获取日期范围内的事件 */
   function getEventsBetween(start: Date, end: Date): CalendarEvent[] {
-    return events.value
-      .filter((event) => {
-        if (event.calendarId && !accountStore.visibleCalendarIds.includes(event.calendarId)) return false
-        return event.end >= start && event.start <= end
+    const results: CalendarEvent[] = []
+    const seenIds = new Set<string>()
+    let current = dayjs(start).startOf('day')
+    const last = dayjs(end).startOf('day')
+
+    while (current.isBefore(last) || current.isSame(last, 'day')) {
+      const dateStr = current.format('YYYY-MM-DD')
+      const dayEvents = eventsIndex.value[dateStr] || []
+      dayEvents.forEach((e) => {
+        if (!seenIds.has(e.id)) {
+          if (e.calendarId && !accountStore.visibleCalendarIds.includes(e.calendarId)) return
+          results.push(e)
+          seenIds.add(e.id)
+        }
       })
-      .sort((a, b) => a.start.getTime() - b.start.getTime())
+      current = current.add(1, 'day')
+    }
+    return results.sort((a, b) => a.start.getTime() - b.start.getTime())
   }
 
   /** 导入 iCal 事件 */
@@ -108,7 +136,7 @@ export const useEventStore = defineStore('event', () => {
     addEvent,
     updateEvent,
     deleteEvent,
-    getEventsFromDate,
+    getEventsByDate,
     getEventsBetween,
     importEvents,
     exportEvents,

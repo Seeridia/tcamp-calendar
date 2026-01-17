@@ -110,6 +110,12 @@
       </div>
     </div>
   </div>
+
+  <EventDetailDialog
+    v-model="showDetail"
+    :event="selectedEvent"
+    @edit="handleEditEvent"
+  />
 </template>
 
 <script setup lang="ts">
@@ -119,6 +125,7 @@ import { useViewStateStore } from '@/stores/useViewStateStore'
 import { useUserSettingsStore } from '@/stores/userSettingsStore'
 import type { CalendarEvent } from '@/models'
 import EventCard from '@/components/event/EventCard.vue'
+import EventDetailDialog from '@/components/event/EventDetailDialog.vue'
 import dayjs from 'dayjs'
 import { getWeekDays, generateMonthGrid, getLunarInfo } from '@/utils/date'
 import { useSwipe } from '@vueuse/core'
@@ -126,6 +133,9 @@ import { useSwipe } from '@vueuse/core'
 const eventStore = useEventStore()
 const viewStateStore = useViewStateStore()
 const settingsStore = useUserSettingsStore()
+
+const showDetail = ref(false)
+const selectedEvent = ref<CalendarEvent | null>(null)
 
 const swipeTarget = ref<HTMLElement | null>(null)
 useSwipe(swipeTarget, {
@@ -149,9 +159,7 @@ const currentMonthStr = computed(() => {
 })
 
 const selectedDateEvents = computed(() => {
-  const startOfDay = dayjs(currentDate.value).startOf('day').toDate()
-  const endOfDay = dayjs(currentDate.value).endOf('day').toDate()
-  return eventStore.getEventsBetween(startOfDay, endOfDay)
+  return eventStore.getEventsByDate(currentDate.value)
 })
 
 // 生成日历网格数据
@@ -163,10 +171,7 @@ const calendarDays = computed(() => {
     const { lunarDay, lunarTerm } = getLunarInfo(day.date)
     const isSelected = dayjs(day.date).isSame(currentDate.value, 'day')
 
-    // 检查是否有事件
-    const startOfDay = dayjs(day.date).startOf('day').toDate()
-    const endOfDay = dayjs(day.date).endOf('day').toDate()
-    const hasEvents = eventStore.getEventsBetween(startOfDay, endOfDay).length > 0
+    const hasEvents = eventStore.getEventsByDate(day.date).length > 0
 
     return {
       ...day,
@@ -188,13 +193,20 @@ function changeMonth(delta: number) {
   viewStateStore.setCurrentDate(newDate)
 }
 
-dayjs.locale('zh-cn')
 
 function backToToday() {
   viewStateStore.setCurrentDate(new Date())
 }
 
 function handleEventClick(event: CalendarEvent) {
-  console.log('Event clicked:', event)
+  selectedEvent.value = event
+  showDetail.value = true
+}
+
+function handleEditEvent() {
+  if (selectedEvent.value) {
+    // 导航到编辑页面
+    console.log('Editing event:', selectedEvent.value.id)
+  }
 }
 </script>

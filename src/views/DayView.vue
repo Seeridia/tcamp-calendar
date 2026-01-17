@@ -49,13 +49,26 @@
       <!-- 日程列表 -->
       <div class="p-4">
         <div v-if="eventTodayList.length > 0">
-          <EventCard v-for="event in eventTodayList" :key="event.id" :item="event" />
+          <EventCard
+            v-for="event in eventTodayList"
+            :key="event.id"
+            :item="event"
+            class="cursor-pointer active:scale-[0.98] transition-transform"
+            @click="handleEventClick(event)"
+          />
         </div>
         <div v-else class="py-8 text-center text-gray-400">
           <p>今天没有日程安排</p>
         </div>
       </div>
     </div>
+
+    <!-- 详情对话框 -->
+    <EventDetailDialog
+      v-model="showDetail"
+      :event="selectedEvent"
+      @edit="handleEditEvent"
+    />
   </div>
 </template>
 
@@ -66,9 +79,11 @@ import 'dayjs/locale/zh-cn'
 import { useEventStore } from '@/stores/useEventStore'
 import { useViewStateStore } from '@/stores/useViewStateStore'
 import EventCard from '@/components/event/EventCard.vue'
+import EventDetailDialog from '@/components/event/EventDetailDialog.vue'
+import type { CalendarEvent } from '@/models'
 import { getLunarInfo } from '@/utils/date'
+import { ref } from 'vue'
 
-dayjs.locale('zh-cn')
 
 import { useBingImage } from '@/composables/useBingImage'
 
@@ -76,8 +91,22 @@ const { imageInfo, fetchImageUrl } = useBingImage()
 const eventStore = useEventStore()
 const viewStateStore = useViewStateStore()
 
+const showDetail = ref(false)
+const selectedEvent = ref<CalendarEvent | null>(null)
+
 // 获取今天的事件列表
 const eventTodayList = computed(() => eventStore.eventsForToday)
+
+function handleEventClick(event: CalendarEvent) {
+  selectedEvent.value = event
+  showDetail.value = true
+}
+
+function handleEditEvent() {
+  if (selectedEvent.value) {
+    console.log('Editing event:', selectedEvent.value.id)
+  }
+}
 
 // 当前日期信息
 const now = dayjs()
