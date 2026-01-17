@@ -106,34 +106,36 @@ function handleEditEvent() {
   }
 }
 
+const displayDate = computed(() => viewStateStore.view.currentDate ?? new Date())
+
 // 当前日期信息
 const currentYear = computed(() => {
   const lang = settingsStore.settingConfig?.interface?.language
-  return dayjs()
+  return dayjs(displayDate.value)
     .locale(lang === 'en' ? 'en' : 'zh-cn')
     .format('YYYY')
 })
 const currentMonth = computed(() => {
   const lang = settingsStore.settingConfig?.interface?.language
-  return dayjs()
+  return dayjs(displayDate.value)
     .locale(lang === 'en' ? 'en' : 'zh-cn')
     .format('MM')
 })
 const currentDay = computed(() => {
   const lang = settingsStore.settingConfig?.interface?.language
-  return dayjs()
+  return dayjs(displayDate.value)
     .locale(lang === 'en' ? 'en' : 'zh-cn')
     .format('DD')
 })
 const weekDay = computed(() => {
   const lang = settingsStore.settingConfig?.interface?.language
-  return dayjs()
+  return dayjs(displayDate.value)
     .locale(lang === 'en' ? 'en' : 'zh-cn')
     .format('dddd')
 })
 
 // 农历信息
-const lunar = computed(() => getLunarInfo(dayjs().toDate()))
+const lunar = computed(() => getLunarInfo(displayDate.value))
 const lunarYear = computed(() => `${lunar.value.monthInGanZhi}月 ${lunar.value.dayInGanZhi}日`)
 const lunarMonth = computed(() => lunar.value.monthInChinese + '月')
 const lunarDay = computed(() => lunar.value.dayInChinese)
