@@ -1,4 +1,5 @@
 import ICAL from 'ical.js'
+import dayjs from 'dayjs'
 import type { CalendarEvent } from '@/models'
 import { v4 as uuidv4 } from 'uuid'
 
@@ -17,7 +18,17 @@ export function parseICS(icalData: string): CalendarEvent[] {
       const event = new ICAL.Event(vevent)
 
       const startDate = event.startDate.toJSDate()
-      const endDate = event.endDate.toJSDate()
+      let endDate = event.endDate?.toJSDate()
+      const isAllDay = event.startDate.isDate
+
+      if (!endDate) {
+        const duration = event.duration
+        endDate = duration ? event.startDate.clone().addDuration(duration).toJSDate() : startDate
+      }
+
+      if (isAllDay && dayjs(endDate).isSame(startDate, 'day')) {
+        endDate = dayjs(startDate).endOf('day').toDate()
+      }
 
       return {
         id: event.uid || uuidv4(),
@@ -25,6 +36,7 @@ export function parseICS(icalData: string): CalendarEvent[] {
         title: event.summary || '无标题',
         start: startDate,
         end: endDate,
+        allDay: isAllDay,
         description: event.description || '',
         location: event.location || '',
         color: '#3b82f6', // 默认颜色
@@ -55,15 +67,15 @@ export function generateICS(events: CalendarEvent[]): string {
     event.description = e.description || ''
     event.location = e.location || ''
 
-    // Time handling
-    event.startDate = ICAL.Time.fromJSDate(e.start, true) // true for useUTC? Or let it be float?
-    // Usually calendar UI uses local time or float time.
-    // If we pass generic date objects, we should be careful.
-    // For simplicity, let's treat them as floating time or convert properly.
-    // Let's use local time but no timezone for now to keep it simple "floating" or just UTC.
-    // Actually, `fromJSDate` uses UTC by default if not specified.
-
-    event.endDate = ICAL.Time.fromJSDate(e.end, true)
+    if (e.allDay) {
+      const startDateStr = dayjs(e.start).format('YYYY-MM-DD')
+      const endDateStr = dayjs(e.end).startOf('day').add(1, 'day').format('YYYY-MM-DD')
+      event.startDate = ICAL.Time.fromDateString(startDateStr)
+      event.endDate = ICAL.Time.fromDateString(endDateStr)
+    } else {
+      event.startDate = ICAL.Time.fromJSDate(e.start, false)
+      event.endDate = ICAL.Time.fromJSDate(e.end, false)
+    }
 
     comp.addSubcomponent(vevent)
   })
