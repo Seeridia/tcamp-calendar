@@ -5,7 +5,7 @@ const props = defineProps<{
     label?: string
     action?: string
   }
-  label?: string // Fallback for manual usage
+  label?: string // 回退字段（供手动使用，Fallback for manual usage）
 }>()
 
 const emit = defineEmits<{

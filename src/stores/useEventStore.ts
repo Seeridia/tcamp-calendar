@@ -37,12 +37,12 @@ export const useEventStore = defineStore(
       return index
     })
 
-    /** Filter events based on visibility settings (optimized) */
+    /** 基于可见性设置过滤事件（已优化，Filter events based on visibility settings） */
     const visibleEventsIndex = computed(() => {
       const visibleIds = new Set(accountStore.visibleCalendarIds)
       const index: Record<string, CalendarEvent[]> = {}
 
-      // Iterate over the keys of the full index efficiently
+      // 高效地遍历完整索引的键（Iterate over the keys of the full index efficiently）
       const rawIndex = eventsIndex.value
       for (const date in rawIndex) {
         const dayEvents = rawIndex[date] || []

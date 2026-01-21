@@ -23,7 +23,7 @@
         </div>
       </div>
     </div>
-    <!-- Hidden file input for import -->
+    <!-- 隐藏的文件输入（用于导入，Hidden file input for import） -->
     <input ref="fileInput" type="file" accept=".ics" class="hidden" @change="handleFileChange" />
   </div>
 </template>
@@ -78,11 +78,17 @@ async function handleFileChange(event: Event) {
   if (target.files && target.files.length > 0) {
     const file = target.files[0]
     if (file) {
-      const text = await file.text()
-      const count = eventStore.importEvents(text)
-      alert(`成功导入 ${count} 个事件`)
-      // 清理输入框
-      target.value = ''
+      try {
+        const text = await file.text()
+        const count = eventStore.importEvents(text)
+        alert(`成功导入 ${count} 个事件`)
+      } catch (error) {
+        const message = error instanceof Error ? error.message : '未知错误'
+        alert(`导入失败：${message}`)
+      } finally {
+        // 清理输入框
+        target.value = ''
+      }
     }
   }
 }

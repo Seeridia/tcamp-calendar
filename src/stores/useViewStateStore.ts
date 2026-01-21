@@ -26,7 +26,9 @@ export const useViewStateStore = defineStore(
     function setShowDate(date: Date, mode: CalendarViewState['viewMode']): string {
       view.value.viewMode = mode
 
-      if (mode === 'month' || mode === 'week') {
+      if (mode === 'month') {
+        return `${date.getFullYear()}`
+      } else if (mode === 'week') {
         return `${date.getFullYear()} / ${date.getMonth() + 1}`
       } else {
         return '今日'

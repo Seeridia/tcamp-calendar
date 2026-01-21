@@ -3,12 +3,12 @@
     ref="swipeTarget"
     class="flex-1 flex flex-col min-h-0 transition-all duration-300 ease-in-out"
   >
-    <!-- Week Header -->
+    <!-- 周视图头部（Week Header） -->
     <div class="grid grid-cols-8 border-b border-gray-100 dark:border-neutral-800 z-10">
-      <!-- Time Column Header (Empty) -->
+      <!-- 时间列头（空，用于对齐，Time Column Header） -->
       <div class="col-span-1 border-r border-gray-50 dark:border-neutral-800"></div>
 
-      <!-- Days -->
+      <!-- 天（Days） -->
       <div
         v-for="day in weekDays"
         :key="day.dateStr"
@@ -23,7 +23,7 @@
         <div
           class="w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold transition-colors"
           :class="{
-            'bg-blue-500 text-white shadow-md shadow-blue-200 dark:shadow-none': day.isSelected,
+            'bg-blue-500 text-white': day.isSelected,
             'text-gray-900 dark:text-gray-100': !day.isSelected && !day.isToday,
             'text-blue-500': !day.isSelected && day.isToday,
           }"
@@ -33,11 +33,11 @@
       </div>
     </div>
 
-    <!-- Scrollable Time Grid -->
+    <!-- 可滚动的时间网格（Scrollable Time Grid） -->
     <div ref="scrollContainer" class="flex-1 overflow-y-auto relative no-scrollbar">
       <div class="grid grid-cols-8 min-h-[1440px]">
         <!-- 24 hours * 60px/hr -->
-        <!-- Time Labels -->
+        <!-- 时间标签（Time Labels） -->
         <div
           class="col-span-1 border-r border-gray-100 dark:border-neutral-800 sticky left-0 z-10 text-xs text-center text-gray-400 font-medium"
         >
@@ -50,14 +50,14 @@
           </div>
         </div>
 
-        <!-- Day Columns -->
+        <!-- 天列（Day Columns） -->
         <div
           v-for="day in weekDays"
           :key="day.dateStr"
           class="col-span-1 border-r border-gray-100 dark:border-neutral-800 relative group"
           :class="{ 'bg-blue-50/40 dark:bg-blue-900/10': day.isSelected }"
         >
-          <!-- Hour Guidelines -->
+          <!-- 小时参考线（Hour Guidelines） -->
           <div
             v-for="h in 24"
             :key="h"
@@ -65,8 +65,7 @@
             :style="{ top: `${(h - 1) * 60}px` }"
           ></div>
 
-          <!-- Events -->
-          <!-- TODO: Render Events Here -->
+          <!-- 事件（Events） -->
           <div
             v-for="event in eventsByDate[day.dateStr] || []"
             :key="event.id"
@@ -83,7 +82,7 @@
             </div>
           </div>
 
-          <!-- Current Time Indicator (only if today) -->
+          <!-- 当前时间指示（仅当为今天，Current Time Indicator） -->
           <div
             v-if="day.isToday"
             class="absolute w-full border-t-2 border-red-400 z-20 pointer-events-none"

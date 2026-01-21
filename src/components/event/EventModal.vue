@@ -1,14 +1,14 @@
 <template>
   <Teleport to="body">
     <div v-if="visible" class="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <!-- Backdrop -->
+      <!-- 背景遮罩（Backdrop） -->
       <div class="absolute inset-0 bg-black/40 backdrop-blur-sm" @click="handleClose"></div>
 
-      <!-- Content -->
+      <!-- 弹窗内容（Content） -->
       <div
         class="relative bg-white dark:bg-neutral-900 w-full max-w-lg rounded-2xl shadow-xl overflow-hidden max-h-[90vh] flex flex-col"
       >
-        <!-- Header -->
+        <!-- 头部（Header） -->
         <div
           class="flex items-center justify-between px-6 py-4 border-b border-gray-100 dark:border-neutral-800"
         >
@@ -21,7 +21,7 @@
           </button>
         </div>
 
-        <!-- Form -->
+        <!-- 表单（Form） -->
         <div class="flex-1 overflow-y-auto p-6 space-y-4">
           <!-- 标题 -->
           <div class="space-y-2">
@@ -131,7 +131,7 @@
           </div>
         </div>
 
-        <!-- Footer -->
+        <!-- 底部（Footer） -->
         <div
           class="flex gap-3 px-6 py-4 border-t border-gray-100 dark:border-neutral-800 bg-gray-50 dark:bg-neutral-800/50"
         >

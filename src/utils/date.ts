@@ -60,7 +60,7 @@ export function getLunarInfo(date: Date) {
 }
 
 /**
- * 生成 42 天的月份网格数据
+ * 生成月份网格数据
  * @param currentDate 当前日期
  * @param startDayOfWeek 每周起始日 (0: 周日, 1: 周一)
  */
@@ -68,14 +68,19 @@ export function generateMonthGrid(currentDate: Date, startDayOfWeek: number = 1)
   const current = dayjs(currentDate)
   const startOfMonth = current.startOf('month')
   const startOfMonthDay = startOfMonth.day()
+  const daysInMonth = current.daysInMonth()
 
   let diff = startOfMonthDay - startDayOfWeek
   if (diff < 0) diff += 7
 
+  const totalCells = diff + daysInMonth
+  const rowCount = Math.ceil(totalCells / 7)
+  const cellCount = rowCount * 7
+
   const startDate = startOfMonth.subtract(diff, 'day')
   const grid = []
 
-  for (let i = 0; i < 42; i++) {
+  for (let i = 0; i < cellCount; i++) {
     const d = startDate.add(i, 'day')
     grid.push({
       date: d.toDate(),

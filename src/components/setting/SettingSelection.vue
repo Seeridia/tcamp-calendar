@@ -64,7 +64,7 @@ const selectedLabel = computed(() => {
 
 const optionList = computed(() => {
   return props.settingOption.items.map((item) => ({
-    id: String(item.value), // SelectionMenu expects string ID
+    id: String(item.value), // SelectionMenu 需要字符串 ID（SelectionMenu expects string ID）
     title: item.label,
   }))
 })
@@ -83,8 +83,8 @@ const menuPosition = computed(() => {
 const showModal = ref(false)
 
 function handleSelect(selectedId: string) {
-  // SelectionMenu emits string ID. We need to find the original value.
-  // Note: This assumes values stringify uniquely.
+  // SelectionMenu 会发出字符串 ID，需要找到原始值（SelectionMenu emits string ID）
+  // 注意：假设值转换为字符串后是唯一的（Note: values stringify uniquely）
   const originalItem = props.settingOption.items.find((item) => String(item.value) === selectedId)
   if (originalItem) {
     currentValue.value = originalItem.value

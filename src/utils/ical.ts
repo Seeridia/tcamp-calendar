@@ -39,7 +39,7 @@ export function parseICS(icalData: string): CalendarEvent[] {
       return {
         id: event.uid || uuidv4(),
         externalId: event.uid || undefined,
-        calendarId: 'default', // Placeholder, should be reassigned by caller
+        calendarId: 'default', // 占位符，调用方应重新指定（Placeholder, should be reassigned by caller）
         title: event.summary || '无标题',
         start: startDate,
         end: endDate,

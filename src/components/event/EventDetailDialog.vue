@@ -1,10 +1,10 @@
 <template>
   <Transition name="modal">
     <div v-if="modelValue" class="fixed inset-0 z-[100] flex items-center justify-center p-4">
-      <!-- Backdrop -->
+      <!-- 背景遮罩（Backdrop） -->
       <div class="absolute inset-0 bg-black/40 backdrop-blur-sm" @click="close"></div>
 
-      <!-- Dialog Content -->
+      <!-- 对话内容（Dialog Content） -->
       <div
         class="relative w-full max-w-sm bg-white dark:bg-neutral-800 rounded-3xl shadow-2xl overflow-hidden transform transition-all"
       >

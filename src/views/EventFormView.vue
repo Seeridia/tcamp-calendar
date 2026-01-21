@@ -4,7 +4,7 @@
       {{ isEditing ? '编辑日程' : '添加日程' }}
     </h2>
 
-    <!-- Form -->
+    <!-- 表单（Form） -->
     <div class="space-y-6">
       <!-- 标题 -->
       <div class="space-y-2">
@@ -79,7 +79,7 @@
       </div>
     </div>
 
-    <!-- Footer Actions -->
+    <!-- 底部操作（Footer Actions） -->
     <div class="space-y-3 mt-6">
       <button
         v-if="isEditing"

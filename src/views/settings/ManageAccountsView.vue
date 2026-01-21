@@ -1,8 +1,8 @@
 <template>
-  <div>
-    <h2 class="text-4xl mb-4 text-gray-800 dark:text-gray-100">日历账号管理</h2>
+  <div class="text-gray-800 dark:text-gray-100">
+    <h2 class="text-4xl mb-4">日历账号管理</h2>
 
-    <!-- Calendar List -->
+    <!-- 日历列表 -->
     <div class="space-y-3">
       <div
         v-for="cal in accountStore.calendars"
@@ -10,7 +10,7 @@
         class="flex items-center justify-between p-4 bg-gray-50 dark:bg-neutral-900 rounded-xl"
       >
         <div class="flex items-center gap-3 flex-1 min-w-0">
-          <!-- Color Dot -->
+          <!-- 颜色标记 -->
           <div
             class="w-4 h-4 rounded-full flex-shrink-0"
             :style="{ backgroundColor: cal.color }"
@@ -50,7 +50,7 @@
               :class="{ 'animate-spin': cal.status === 'syncing' }"
             />
           </button>
-          <!-- Visibility Toggle -->
+          <!-- 显示开关 -->
           <button
             class="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-neutral-800 transition-colors"
             @click.stop="toggleVisibility(cal.id)"
@@ -61,7 +61,7 @@
             />
           </button>
 
-          <!-- Menu / Edit -->
+          <!-- 菜单 / 编辑 -->
           <button
             class="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-neutral-800 transition-colors"
             @click.stop="openEditModal(cal)"
@@ -72,26 +72,29 @@
       </div>
     </div>
 
-    <!-- Add Button -->
+    <!-- 添加按钮 -->
     <PrimaryButton class="mt-6" @click="openAddModal">
       <Plus class="w-5 h-5" />
       添加日历
     </PrimaryButton>
 
-    <!-- Edit/Add Modal -->
+    <!-- 编辑/添加弹窗 -->
     <Teleport to="body">
-      <div v-if="showModal" class="fixed inset-0 z-50 flex items-center justify-center p-4">
-        <!-- Backdrop -->
+      <div
+        v-if="showModal"
+        class="fixed inset-0 z-50 flex items-center justify-center p-4 text-gray-800 dark:text-gray-100"
+      >
+        <!-- 背景遮罩 -->
         <div class="absolute inset-0 bg-black/40 backdrop-blur-sm" @click="closeModal"></div>
 
-        <!-- Content -->
+        <!-- 弹窗内容 -->
         <div
           class="relative bg-white dark:bg-neutral-900 w-full max-w-sm rounded-2xl p-6 shadow-xl space-y-4"
         >
           <h2 class="text-lg font-bold">{{ isEditing ? '编辑日历' : '添加日历' }}</h2>
 
           <div class="space-y-1">
-            <label class="text-sm text-gray-500">名称</label>
+            <label class="text-sm">名称</label>
             <FormInput v-model="nameInput" placeholder="例如：工作" />
           </div>
 
@@ -240,9 +243,6 @@ function openEditModal(cal: CalendarAccount) {
   form.color = cal.color
   form.type = cal.type || 'local'
   form.url = cal.url || ''
-  if (typeof form.name !== 'string') {
-    form.name = ''
-  }
   showModal.value = true
 }
 

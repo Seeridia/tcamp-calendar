@@ -1,6 +1,6 @@
 <template>
   <!-- 顶部月份标题 -->
-  <div class="px-6 pt-4 pb-2 flex justify-between items-end">
+  <div class="px-2 pt-4 pb-2 flex justify-between items-end">
     <div class="text-4xl font-medium text-gray-900 dark:text-gray-100">
       {{ currentMonthStr }} <span class="text-sm font-normal text-gray-500 ml-1">月</span>
     </div>
@@ -17,7 +17,7 @@
   </div>
 
   <!-- 星期表头 -->
-  <div class="grid grid-cols-7 px-4 mb-2">
+  <div class="grid grid-cols-7 mb-2">
     <div
       v-for="day in weekDays"
       :key="day"
@@ -30,7 +30,7 @@
   <!-- 日历网格 -->
   <div
     ref="swipeTarget"
-    class="grid grid-cols-7 px-4 gap-y-1 transition-all duration-300 ease-in-out"
+    class="grid grid-cols-7 gap-y-1 transition-all duration-300 ease-in-out"
     :class="{ 'opacity-100': true }"
   >
     <div
@@ -43,8 +43,7 @@
       <div
         class="absolute top-0 w-11 h-14 rounded-xl transition-all duration-200"
         :class="{
-          'bg-blue-500 dark:bg-blue-500 shadow-lg shadow-blue-200/60 ring-2 ring-blue-300/60 dark:ring-blue-700/40':
-            day.isSelected,
+          'bg-blue-500 dark:bg-blue-500': day.isSelected,
           'border border-gray-200 dark:border-gray-700': !day.isSelected && day.isToday,
         }"
       ></div>
