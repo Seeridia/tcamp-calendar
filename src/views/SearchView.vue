@@ -1,5 +1,5 @@
 <template>
-  <div class="px-6 py-4 min-h-screen">
+  <div class="px-2 py-4 min-h-screen">
     <h2 class="text-3xl font-bold mb-6 text-gray-900 dark:text-gray-100">搜索日程</h2>
 
     <div class="relative mb-8">

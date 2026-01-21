@@ -205,7 +205,6 @@ const presetColors = [
   '#a855f7', // 紫色
   '#ec4899', // 粉色
   '#f97316', // 橙色
-  '#6b7280', // 灰色
 ]
 
 const availableCalendars = computed(() => accountStore.calendars)

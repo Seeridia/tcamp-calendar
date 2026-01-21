@@ -74,7 +74,7 @@
       </span>
 
       <!-- 事件指示点 -->
-      <div v-if="day.hasEvents" class="z-10 mt-1">
+      <div v-if="day.hasEvents" class="z-10">
         <div
           class="w-1 h-1 rounded-full"
           :class="{

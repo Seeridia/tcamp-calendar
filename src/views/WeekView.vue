@@ -1,40 +1,42 @@
 <template>
   <div
     ref="swipeTarget"
-    class="flex-1 flex flex-col min-h-0 transition-all duration-300 ease-in-out"
+    class="flex-1 flex flex-col min-h-0 h-full transition-all duration-300 ease-in-out"
   >
-    <!-- 周视图头部（Week Header） -->
-    <div class="grid grid-cols-8 border-b border-gray-100 dark:border-neutral-800 z-10">
-      <!-- 时间列头（空，用于对齐，Time Column Header） -->
-      <div class="col-span-1 border-r border-gray-50 dark:border-neutral-800"></div>
-
-      <!-- 天（Days） -->
-      <div
-        v-for="day in weekDays"
-        :key="day.dateStr"
-        class="col-span-1 py-2 flex flex-col items-center justify-center gap-1 cursor-pointer"
-        :class="{
-          'bg-blue-50/30 dark:bg-blue-900/10': day.isToday,
-          'bg-blue-100/60 dark:bg-blue-900/20': day.isSelected && !day.isToday,
-        }"
-        @click="handleDayClick(day.date)"
-      >
-        <span class="text-xs text-gray-500 font-medium">{{ day.dayName }}</span>
-        <div
-          class="w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold transition-colors"
-          :class="{
-            'bg-blue-500 text-white': day.isSelected,
-            'text-gray-900 dark:text-gray-100': !day.isSelected && !day.isToday,
-            'text-blue-500': !day.isSelected && day.isToday,
-          }"
-        >
-          {{ day.dayNum }}
-        </div>
-      </div>
-    </div>
-
     <!-- 可滚动的时间网格（Scrollable Time Grid） -->
     <div ref="scrollContainer" class="flex-1 overflow-y-auto relative no-scrollbar">
+      <!-- 周视图头部（Week Header） -->
+      <div
+        class="grid grid-cols-8 border-b border-gray-100 dark:border-neutral-800 z-20 sticky top-0 bg-gray-100/90 dark:bg-black/80"
+      >
+        <!-- 时间列头（空，用于对齐，Time Column Header） -->
+        <div class="col-span-1 border-r border-gray-50 dark:border-neutral-800"></div>
+
+        <!-- 天（Days） -->
+        <div
+          v-for="day in weekDays"
+          :key="day.dateStr"
+          class="col-span-1 py-2 flex flex-col items-center justify-center gap-1 cursor-pointer"
+          :class="{
+            'bg-blue-50/30 dark:bg-blue-900/10': day.isToday,
+            'bg-blue-100/60 dark:bg-blue-900/20': day.isSelected && !day.isToday,
+          }"
+          @click="handleDayClick(day.date)"
+        >
+          <span class="text-xs text-gray-500 font-medium">{{ day.dayName }}</span>
+          <div
+            class="w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold transition-colors"
+            :class="{
+              'bg-blue-500 text-white': day.isSelected,
+              'text-gray-900 dark:text-gray-100': !day.isSelected && !day.isToday,
+              'text-blue-500': !day.isSelected && day.isToday,
+            }"
+          >
+            {{ day.dayNum }}
+          </div>
+        </div>
+      </div>
+
       <div class="grid grid-cols-8 min-h-[1440px]">
         <!-- 24 hours * 60px/hr -->
         <!-- 时间标签（Time Labels） -->
@@ -73,10 +75,16 @@
             :style="getEventStyle(event)"
             @click.stop="handleEventClick(event)"
           >
-            <div class="font-semibold truncate">{{ event.title }}</div>
+            <div
+              class="font-semibold whitespace-normal break-words"
+              :style="getTitleClampStyle(event)"
+            >
+              {{ event.title }}
+            </div>
             <div
               v-if="getEventDuration(event) > 45"
-              class="truncate opacity-80 scale-90 origin-top-left"
+              class="opacity-80 scale-90 origin-top-left whitespace-normal break-words"
+              :style="getLocationClampStyle(event)"
             >
               {{ event.location }}
             </div>
@@ -100,6 +108,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue'
+import type { CSSProperties } from 'vue'
 import { useEventStore } from '@/stores/useEventStore'
 import { useViewStateStore } from '@/stores/useViewStateStore'
 import { useUserSettingsStore } from '@/stores/userSettingsStore'
@@ -205,6 +214,35 @@ function getEventStyle(event: CalendarEvent) {
 
 function getEventDuration(event: CalendarEvent) {
   return dayjs(event.end).diff(dayjs(event.start), 'minute')
+}
+
+function getTitleClampStyle(event: CalendarEvent) {
+  const duration = getEventDuration(event)
+  let lines = 1
+  if (duration > 30 && duration <= 60) lines = 2
+  else if (duration > 60 && duration <= 90) lines = 3
+  else if (duration > 90) lines = 4
+
+  const style: CSSProperties = {
+    display: '-webkit-box',
+    WebkitLineClamp: lines,
+    WebkitBoxOrient: 'vertical',
+    overflow: 'hidden',
+  }
+  return style
+}
+
+function getLocationClampStyle(event: CalendarEvent) {
+  const duration = getEventDuration(event)
+  const lines = Math.min(6, Math.max(1, Math.floor(duration / 30)))
+
+  const style: CSSProperties = {
+    display: '-webkit-box',
+    WebkitLineClamp: lines,
+    WebkitBoxOrient: 'vertical',
+    overflow: 'hidden',
+  }
+  return style
 }
 
 function handleEventClick(event: CalendarEvent) {

@@ -1,8 +1,9 @@
 <template>
   <header
-    class="flex items-center justify-between px-5 py-2 bg-gray-100/50 dark:bg-black/80 backdrop-blur-md sticky top-0 z-50"
+    class="fixed top-0 left-0 right-0 flex items-center justify-between px-5 py-2 bg-gray-100/50 dark:bg-black/80 backdrop-blur-md z-50"
     style="
-      padding-top: calc(0.5rem + var(--safe-top));
+      height: calc(var(--topbar-height, 3.2rem) + var(--safe-top));
+      padding-top: var(--safe-top);
       padding-left: calc(1.25rem + var(--safe-left));
       padding-right: calc(1.25rem + var(--safe-right));
     "
